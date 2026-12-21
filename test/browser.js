@@ -1,9 +1,11 @@
 import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 import assert from 'node:assert/strict';
 import { assertIME, scenarios } from 'typeworld-ime';
+const require = createRequire(import.meta.url);
 const engine = process.env.ENGINE || 'chromium';
-const browser = await createRequire(import.meta.url)('playwright')[engine].launch(
+const browser = await require('playwright')[engine].launch(
   process.env.CHANNEL ? { channel: process.env.CHANNEL } : {});
 try {
   const page = await browser.newPage();
@@ -31,6 +33,60 @@ try {
     };
   </script>`);
   await assert.rejects(assertIME(page.locator('input'), 'ja-webkit', read), /before deliberate/);
+
+  // React is a test-only dependency. Pinning 18.3.1 keeps this controlled-field
+  // regression reproducible without adding React to the published runtime.
+  async function mountReactField(guardComposition) {
+    await page.goto('about:blank');
+    await page.setContent('<div id="root"></div>');
+    await page.addScriptTag({ path: join(dirname(require.resolve('react')), 'umd/react.development.js') });
+    await page.addScriptTag({
+      path: join(dirname(require.resolve('react-dom')), 'umd/react-dom.development.js')
+    });
+    await page.evaluate(guard => {
+      const { createElement, useState } = React;
+      function ControlledComposer() {
+        const [draft, setDraft] = useState('');
+        const [messages, setMessages] = useState([]);
+        function onKeyDown(event) {
+          if (event.key !== 'Enter' || (guard &&
+              (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229))) return;
+          event.preventDefault();
+          setMessages(items => [...items, draft]);
+          setDraft('');
+        }
+        return createElement('main', null,
+          createElement('textarea', {
+            'aria-label': 'Draft', value: draft,
+            onChange: event => setDraft(event.target.value), onKeyDown
+          }),
+          createElement('output', { 'data-draft': true }, draft),
+          createElement('ol', null,
+            messages.map((message, index) => createElement('li', { key: index }, message))));
+      }
+      ReactDOM.createRoot(document.querySelector('#root')).render(createElement(ControlledComposer));
+    }, guardComposition);
+    await page.getByLabel('Draft').waitFor();
+  }
+
+  await mountReactField(false);
+  await assert.rejects(
+    assertIME(page.getByLabel('Draft'), 'ja-webkit', () => page.locator('li').allTextContents()),
+    /before deliberate/);
+
+  await mountReactField(true);
+  const controlled = page.getByLabel('Draft');
+  const controlledMessages = async () => {
+    assert.equal(await page.locator('[data-draft]').textContent(), await controlled.inputValue());
+    return page.locator('li').allTextContents();
+  };
+  const cases = scenarios.filter(item => item.lang === 'ja' || item.lang === 'vi');
+  for (const item of cases) {
+    await assertIME(controlled, item.id, controlledMessages);
+    assert.equal(await controlled.inputValue(), '');
+  }
+  assert.deepEqual(await controlledMessages(), cases.map(item => item.expected));
+
   await page.goto(new URL('../dist/index.html', import.meta.url).href);
   const result = page.locator('#result h2');
   assert.equal(await result.textContent(), 'Sent too soon.');
