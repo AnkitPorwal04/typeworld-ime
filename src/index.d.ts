@@ -2,6 +2,8 @@ export type Scenario = {
   readonly id: string
   readonly updates: readonly string[]
   readonly confirm: 'during' | 'after' | 'none'
+  /** Only for 'during'. Defaults to 229. Use 13 to isolate isComposing. */
+  readonly confirmKeyCode?: 13 | 229
   readonly expected: string
 }
 export type Sample = Scenario & { readonly label: string, readonly lang: string }

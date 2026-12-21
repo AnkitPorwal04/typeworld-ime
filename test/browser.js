@@ -25,6 +25,25 @@ try {
   const read = () => page.locator('li').allTextContents();
   for (const item of scenarios) await assertIME(field, item.id, read);
   assert.equal((await read()).length, scenarios.length);
+  // A guard that only checks code 229 misses a composing Enter with code 13.
+  const composingEnter = {
+    id: 'composing-enter', updates: ['ho', 'họ', 'họp'], expected: 'họp',
+    confirm: 'during', confirmKeyCode: 13
+  };
+  const trace = await assertIME(field, composingEnter, read);
+  const down = trace.events.find(event => event.type === 'keydown');
+  assert.equal(down.code, 13);
+  assert.equal(down.composing, true);
+  assert.equal(down.prevented, false);
+
+  await page.setContent(`<textarea></textarea><ol></ol><script>
+    document.querySelector('textarea').onkeydown = e => {
+      if (e.key === 'Enter' && e.keyCode !== 229) {
+        document.querySelector('ol').append(document.createElement('li'));
+      }
+    };
+  </script>`);
+  await assert.rejects(assertIME(field, composingEnter, read), /before deliberate/);
   await page.setContent(`<input><ol></ol><script>
     document.querySelector('input').onkeydown = e => {
       if (!e.isComposing) document.querySelector('ol').append(document.createElement('li'));

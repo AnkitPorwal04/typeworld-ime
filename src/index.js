@@ -28,10 +28,11 @@ function dispatchSequence(field, scenario) {
     return accepted;
   }
   function enter(composing) {
+    const keyCode = composing ? (scenario.confirmKeyCode ?? 229) : 229;
     const init = { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true,
-      composed: true, isComposing: composing, keyCode: 229, which: 229 };
+      composed: true, isComposing: composing, keyCode, which: keyCode };
     const down = new win.KeyboardEvent('keydown', init);
-    if (down.keyCode !== 229 || down.isComposing !== composing) {
+    if (down.keyCode !== keyCode || down.isComposing !== composing) {
       throw new Error('This environment cannot synthesize the requested IME keydown.');
     }
     emit(down);

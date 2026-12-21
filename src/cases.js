@@ -24,9 +24,13 @@ export function getScenario(input) {
       !Array.isArray(input.updates) || !input.updates.length || input.updates.length > 100 ||
       !input.updates.every(s => typeof s === 'string' && s.length <= 256 && !/[\r\n]/.test(s)) ||
       !['during', 'after', 'none'].includes(input.confirm) ||
+      (input.confirmKeyCode !== undefined && (input.confirm !== 'during' ||
+        ![13, 229].includes(input.confirmKeyCode))) ||
       typeof input.expected !== 'string' || !input.expected ||
       input.updates.at(-1).normalize() !== input.expected.normalize()) {
     throw new TypeError('Invalid IME scenario. Check id, updates, confirm and expected text.');
   }
-  return { id: input.id, updates: [...input.updates], expected: input.expected, confirm: input.confirm };
+  const item = { id: input.id, updates: [...input.updates], expected: input.expected, confirm: input.confirm };
+  if (input.confirmKeyCode !== undefined) item.confirmKeyCode = input.confirmKeyCode;
+  return item;
 }

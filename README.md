@@ -57,6 +57,23 @@ The tests simulate browser events. For example, the Telex case changes `thi` to 
 
 You can test a `<textarea>` or an `<input>` of type `text`, `search`, `tel`, or `url`. Rich text editors, native apps and terminals aren’t supported yet.
 
+## Does your handler check both signals?
+
+A handler that checks only `keyCode === 229` can pass a test where every confirming Enter uses 229. Pair the built-in `ja-webkit` case with this synthetic event to test `isComposing` on its own. This example requires the current main branch.
+
+```js
+const composingEnter = {
+  id: 'composing-enter',
+  updates: ['ho', 'họ', 'họp'],
+  expected: 'họp',
+  confirm: 'during',
+  confirmKeyCode: 13
+}
+await assertIME(field, composingEnter, readMessages)
+```
+
+Use the same editable field locator and message reader as in the chat test above. A confirming Enter should leave the draft in place. The next plain Enter should send it once. Actual keyboard events vary by device.
+
 ## API
 
 The package is an ES module with TypeScript declarations and no runtime dependencies.
@@ -65,7 +82,7 @@ The package is an ES module with TypeScript declarations and no runtime dependen
 - `replayIME(locator, scenario)` replays only composition through Playwright. Assert your own app behavior for search fields or tag pickers.
 - `replayInField(element, scenario)` does the same synchronously in the browser. `checkResult(trace, currentValue?)` returns text problems. Observe app side effects independently.
 - `shouldSubmit(event)` is an example guard for plain Enter in a keydown handler. It filters composition, legacy key code 229, modifiers, repeats and prevented events. Match your own product's shortcuts.
-- `getScenario(id)` and `scenarios` expose the built-in samples. A custom scenario accepts `{ id, updates, confirm, expected }`. See [contributing](CONTRIBUTING.md).
+- `getScenario(id)` and `scenarios` expose the built-in samples. A custom scenario accepts `{ id, updates, confirm, expected }`. With `confirm: 'during'`, optional `confirmKeyCode` accepts 13 or 229 and defaults to 229. See [contributing](CONTRIBUTING.md).
 
 ## Run locally
 
