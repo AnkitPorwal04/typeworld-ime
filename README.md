@@ -2,18 +2,18 @@
 
 **Catch the Enter key that sends a half-written message.** Six multilingual regression cases for Playwright and ordinary browser tests. Zero runtime dependencies. MIT licensed.
 
-[Try the keyboard lab](https://zorroson2110.github.io/typeworld-ime/) · [Add a scenario](CONTRIBUTING.md) · [Read the tests](test/browser.js)
+[Try the keyboard lab](https://zorroson2110.github.io/typeworld-ime/) · [Add a scenario](CONTRIBUTING.md) · [Read the tests](test/browser.js) · [Download v0.1.0](https://github.com/zorroson2110/typeworld-ime/releases/tag/v0.1.0)
 
 When someone confirms a word with Enter, the draft should survive. When they press Enter again, the app should send that message once. A test that only fills a textarea with finished text skips the first half of that story.
 
 ## Try it offline
 
-Download [the standalone lab](docs/index.html) and open it in a browser. Choose **Check isComposing only** with the Japanese example. Switch to **Guard composition and key 229** and compare the event logs. Under **Try my keyboard**, inspect a real input method on your device. The lab sends no telemetry.
+Download [the standalone lab](https://github.com/zorroson2110/typeworld-ime/releases/download/v0.1.0/typeworld-lab.html) and open it in a browser. Choose **Check isComposing only** with the Japanese example. Switch to **Guard composition and key 229** and compare the event logs. Under **Try my keyboard**, inspect a real input method on your device. The lab sends no telemetry.
 
 ## Install from GitHub
 
 ```sh
-npm install --save-dev github:zorroson2110/typeworld-ime
+npm install --save-dev https://github.com/zorroson2110/typeworld-ime/releases/download/v0.1.0/typeworld-ime-0.1.0.tgz
 ```
 
 Use your existing Playwright installation. This is an ES module with TypeScript declarations. You can also run the [complete browser example](test/browser.js) in this repository.
@@ -70,6 +70,14 @@ npm run test:browser
 ```
 
 Open `dist/index.html` after building. To test another engine, install it and set `ENGINE=webkit` or `ENGINE=firefox`. The test workflow runs all three engines.
+
+## Help wanted
+
+- [Test Vietnamese word boundaries with Telex](https://github.com/zorroson2110/typeworld-ime/issues/1)
+- [Distinguish canceling conversion from closing a dialog](https://github.com/zorroson2110/typeworld-ime/issues/2)
+- [Try a controlled React textarea](https://github.com/zorroson2110/typeworld-ime/issues/3)
+
+Read the [contribution guide](CONTRIBUTING.md) before sharing keyboard reports. Use only public sample text.
 
 ## Background
 
