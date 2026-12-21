@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Test multilingual input in chat apps. Try a premature Enter bug, compare a fix and inspect your own keyboard events offline.">
+<title>TypeWorld IME · Keyboard lab</title>
+<style>/* theme */</style>
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" fill="#202d29"/><path d="M9 12h18M18 12v13M10 21v4h4M26 21v4h-4" fill="none" stroke="#c4ff8b" stroke-width="3" stroke-linejoin="round"/></svg>TypeWorld <small>IME</small></div>
+<a href="#contribute">Contribute ↗</a>
+</div></header>
+<main class="wrap">
+<section class="lead">
+<div><div class="tag">KEYBOARD LAB &nbsp; / &nbsp; 0.1.0</div>
+<h1>One Enter too early<span>.</span></h1>
+<p>When typing Japanese, Enter can confirm a word. A chat app might send it instead. Try the bug, then test the fix.</p></div>
+<div class="keys" aria-hidden="true"><b>あ</b><b>Đ</b><b>한</b><b>⏎</b></div>
+</section>
+<nav aria-label="Lab mode">
+<button id="lab" aria-pressed="true">Replay examples</button>
+<button id="capture" aria-pressed="false">Try my keyboard</button>
+</nav>
+<div class="grid">
+<section class="controls">
+<label for="scenario" id="choice">Input scenario</label>
+<select id="scenario"></select>
+<div id="examples">
+<label for="handler">App behavior</label>
+<select id="handler">
+<option value="unsafe">Send on every Enter</option>
+<option value="flag">Check isComposing only</option>
+<option value="safe">Guard composition and key 229</option>
+<option value="double">Duplicate the final text</option>
+<option value="blocked">Block every Enter</option>
+</select>
+<div id="path" aria-label="Simulated draft"></div>
+<div class="fixture"><textarea id="probe" rows="1" aria-label="Simulated message" tabindex="-1" readonly></textarea></div>
+<button id="run" class="primary">Run test <span>↵</span></button>
+<button id="all" class="secondary">Run all six examples</button>
+</div>
+<div id="manual" hidden>
+<p>Use your own input method to type <strong id="target"></strong>. Only this box is monitored. Use sample text only.</p>
+<textarea id="live" autocomplete="off" spellcheck="false" rows="3" placeholder="Type the sample here" aria-label="Keyboard test area"></textarea>
+<button id="clear" class="secondary">Clear session</button>
+</div>
+</section>
+<section class="output" aria-label="Results">
+<div class="bar status"><span id="mode">SIMULATED EVENTS</span><span id="badge"></span></div>
+<div id="result" role="status" aria-live="polite"></div>
+<div id="summary"></div>
+<details id="events"><summary id="eventTitle">Event log</summary><div id="log"></div></details>
+<button id="download" class="secondary">Save report ↓</button>
+</section>
+</div>
+<p class="note" id="note">These examples simulate browser events. Confirm fixes on devices with native input methods.</p>
+<section id="contribute">
+<div><div class="tag">CONTRIBUTE</div><h2>Bring your keyboard.</h2>
+<p>Try the same sample with a different browser or input method. Compare event order, note the device and version, then add a test for any behavior the examples miss.</p></div>
+<div><h3>What to share</h3><p>Include the expected text, actual result and steps to reproduce. Reports stay on your device. Review them for personal information before sharing.</p>
+<a href="https://github.com/zorroson2110/typeworld-ime" target="_blank" rel="noopener noreferrer" id="source">Project on GitHub ↗</a></div>
+</section>
+</main>
+<footer class="wrap bar"><span>TypeWorld IME · MIT</span><span>Local only · No telemetry</span></footer>
+<script type="module">/* demo */</script>
+</body></html>

@@ -1,0 +1,24 @@
+name: Keyboard tests
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - run: npx --no-install playwright install --with-deps ${{ matrix.engine }}
+      - run: npm run test:browser
+        env:
+          ENGINE: ${{ matrix.engine }}
+      - run: npm pack --dry-run

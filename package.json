@@ -1,0 +1,21 @@
+{
+  "name": "typeworld-ime",
+  "version": "0.1.0",
+  "description": "Regression tests for multilingual text fields. Catch early Enter submissions, dropped accents and duplicate text with Playwright or the DOM.",
+  "type": "module",
+  "license": "MIT",
+  "repository": "github:zorroson2110/typeworld-ime",
+  "keywords": ["ime", "playwright", "i18n", "composition", "telex", "cjk", "input", "testing", "vietnamese"],
+  "exports": { ".": { "types": "./src/index.d.ts", "default": "./src/index.js" } },
+  "types": "./src/index.d.ts",
+  "main": "./src/index.js",
+  "sideEffects": false,
+  "files": ["src", "LICENSE", "README.md"],
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build": "node scripts/build.js",
+    "test:browser": "node scripts/build.js && node test/browser.js",
+    "prepublishOnly": "npm test && npm run test:browser"
+  },
+  "devDependencies": { "playwright": "1.62.1" }
+}

@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Test multilingual input in chat apps. Try a premature Enter bug, compare a fix and inspect your own keyboard events offline.">
+<title>TypeWorld IME · Keyboard lab</title>
+<style>:root{--ink:#1a302d;--sub:#50635e;--green:#226649;--line:#d5ddd5;--paper:#f7f8f3;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.wrap{width:min(1020px,91%);margin:auto}
+.bar,.brand,nav,.lead,.keys,#path{display:flex;align-items:center}
+.bar,.lead{justify-content:space-between}
+header{border-bottom:1px solid var(--line)}
+header .bar{height:75px}
+.brand{font-size:21px;letter-spacing:-.8px;font-weight:750;gap:8px}
+.brand svg{width:36px}
+small{font:600 12px var(--mono);border:1px solid #97aaa2;border-radius:5px;padding:3px 5px;letter-spacing:1px}
+a{color:var(--green);font-size:14px;font-weight:620;text-decoration:none}
+a:hover{text-decoration:underline}
+.lead{margin:48px 0 34px}
+.tag,.status{font:600 12px var(--mono);letter-spacing:1.4px;color:var(--green)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(42px,5.6vw,69px);letter-spacing:-.062em;line-height:1.05;margin:11px 0 16px}
+h1 span{color:#29986a}
+p{max-width:590px;color:var(--sub)}
+.lead p{font-size:18px}
+.keys{gap:8px;transform:rotate(-8deg);margin-right:9px}
+.keys b{display:grid;place-items:center;width:62px;height:61px;font-size:25px;background:white;border:1.5px solid var(--ink);border-radius:13px;box-shadow:0 6px var(--ink)}
+.keys b:last-child{width:88px;background:#bdf587;font-size:33px;transform:translateY(6px);box-shadow:0 2px var(--ink)}
+button,select,textarea{font:inherit;color:inherit;cursor:pointer}
+button{background:none;border:0;font-weight:610;padding:0}
+button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #279e75;outline-offset:3px}
+nav{gap:26px}
+nav button{padding:10px 0;border-bottom:3px solid transparent;color:var(--sub)}
+nav [aria-pressed=true]{border-color:var(--green);color:var(--green)}
+.grid,#contribute{display:grid;grid-template-columns:minmax(0,42fr) minmax(0,58fr)}
+.grid{background:white;border:1px solid var(--line);border-radius:0 18px 18px 18px;overflow:hidden;box-shadow:0 8px 25px #17291b05}
+.controls,.output{padding:30px}
+label{display:block;font-size:14px;font-weight:650;margin-bottom:7px}
+select,textarea,.primary,.secondary{width:100%;padding:12px;border-radius:9px;border:1px solid var(--line);font-size:15px;background:white}
+select{margin-bottom:18px}
+textarea{resize:vertical;cursor:text;margin-top:10px}
+#path{gap:7px;flex-wrap:wrap;font-size:18px;margin:5px 0 22px;color:#5a7068}
+#path b{color:var(--ink);background:#ecf4ee;border-radius:6px;padding:3px 9px}
+.fixture{height:0;overflow:hidden;opacity:0}
+.primary{background:var(--ink);color:white;border-color:var(--ink);display:flex;justify-content:space-between;padding-inline:18px}
+.primary span{color:#c4ff8b}
+.primary:hover{background:#245840}
+.secondary{margin-top:10px}
+.secondary:hover{background:#edf4ed}
+.output{background:#192c29;color:#f5fbf5}
+.status{color:#b8c9c5;font-size:11px;gap:10px}
+#badge{color:#c4ff8b;background:#304d3b;border-radius:5px;padding:6px 9px}
+#badge[data-error=true]{color:#ffc7ac;background:#593e33}
+#result{margin:18px 0}
+h2{font-size:28px;letter-spacing:-1px;line-height:1.12;margin:10px 0}
+.output p{color:#c0d0c8;font-size:15px}
+.row{display:flex;justify-content:space-between;gap:15px;padding:10px 0;border-top:1px solid #38504a;font-size:14px}
+.row b{overflow-wrap:anywhere;white-space:pre-wrap}
+.bad{color:#ffbd9a}
+.good{color:#c4ff8b}
+details{margin-top:10px;font-size:14px}
+summary{cursor:pointer}
+#log{max-height:210px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.8 var(--mono);color:#d3e6dc}
+.output button{color:#d4e6da;background:none;border-color:#506b64;width:auto;padding:6px 11px;font-size:13px;margin-top:16px}
+.output button:hover{background:#344e44}
+#note,footer{font-size:13px;color:var(--sub);margin-top:14px}
+#contribute{gap:52px;margin:48px 0;border-top:1px solid var(--line);padding-top:34px}
+#contribute p{font-size:15px;margin:8px 0}
+footer{padding:16px 0 26px;border-top:1px solid var(--line)}
+[hidden]{display:none!important}
+@media(max-width:950px){.keys{display:none}}
+@media(max-width:700px){.grid,#contribute{grid-template-columns:minmax(0,1fr)}.controls,.output{padding:20px}.lead{margin:31px 0 18px}.lead p{font-size:16px}nav{gap:18px;font-size:14px}#contribute{gap:22px;margin:32px 0}footer{font-size:11px}.brand{font-size:18px}.brand svg{width:30px}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" fill="#202d29"/><path d="M9 12h18M18 12v13M10 21v4h4M26 21v4h-4" fill="none" stroke="#c4ff8b" stroke-width="3" stroke-linejoin="round"/></svg>TypeWorld <small>IME</small></div>
+<a href="#contribute">Contribute ↗</a>
+</div></header>
+<main class="wrap">
+<section class="lead">
+<div><div class="tag">KEYBOARD LAB &nbsp; / &nbsp; 0.1.0</div>
+<h1>One Enter too early<span>.</span></h1>
+<p>When typing Japanese, Enter can confirm a word. A chat app might send it instead. Try the bug, then test the fix.</p></div>
+<div class="keys" aria-hidden="true"><b>あ</b><b>Đ</b><b>한</b><b>⏎</b></div>
+</section>
+<nav aria-label="Lab mode">
+<button id="lab" aria-pressed="true">Replay examples</button>
+<button id="capture" aria-pressed="false">Try my keyboard</button>
+</nav>
+<div class="grid">
+<section class="controls">
+<label for="scenario" id="choice">Input scenario</label>
+<select id="scenario"></select>
+<div id="examples">
+<label for="handler">App behavior</label>
+<select id="handler">
+<option value="unsafe">Send on every Enter</option>
+<option value="flag">Check isComposing only</option>
+<option value="safe">Guard composition and key 229</option>
+<option value="double">Duplicate the final text</option>
+<option value="blocked">Block every Enter</option>
+</select>
+<div id="path" aria-label="Simulated draft"></div>
+<div class="fixture"><textarea id="probe" rows="1" aria-label="Simulated message" tabindex="-1" readonly></textarea></div>
+<button id="run" class="primary">Run test <span>↵</span></button>
+<button id="all" class="secondary">Run all six examples</button>
+</div>
+<div id="manual" hidden>
+<p>Use your own input method to type <strong id="target"></strong>. Only this box is monitored. Use sample text only.</p>
+<textarea id="live" autocomplete="off" spellcheck="false" rows="3" placeholder="Type the sample here" aria-label="Keyboard test area"></textarea>
+<button id="clear" class="secondary">Clear session</button>
+</div>
+</section>
+<section class="output" aria-label="Results">
+<div class="bar status"><span id="mode">SIMULATED EVENTS</span><span id="badge"></span></div>
+<div id="result" role="status" aria-live="polite"></div>
+<div id="summary"></div>
+<details id="events"><summary id="eventTitle">Event log</summary><div id="log"></div></details>
+<button id="download" class="secondary">Save report ↓</button>
+</section>
+</div>
+<p class="note" id="note">These examples simulate browser events. Confirm fixes on devices with native input methods.</p>
+<section id="contribute">
+<div><div class="tag">CONTRIBUTE</div><h2>Bring your keyboard.</h2>
+<p>Try the same sample with a different browser or input method. Compare event order, note the device and version, then add a test for any behavior the examples miss.</p></div>
+<div><h3>What to share</h3><p>Include the expected text, actual result and steps to reproduce. Reports stay on your device. Review them for personal information before sharing.</p>
+<a href="https://github.com/zorroson2110/typeworld-ime" target="_blank" rel="noopener noreferrer" id="source">Project on GitHub ↗</a></div>
+</section>
+</main>
+<footer class="wrap bar"><span>TypeWorld IME · MIT</span><span>Local only · No telemetry</span></footer>
+<script type="module">// Each update replaces the current composition. These are simplified models.
+const scenarios = Object.freeze([
+  { id: 'ja-webkit', label: 'Japanese · WebKit order', lang: 'ja',
+    updates: ['に', 'にほ', 'にほん', '日本'], confirm: 'after', expected: '日本' },
+  { id: 'zh-pinyin', label: 'Chinese · Pinyin', lang: 'zh-Hans',
+    updates: ['n', 'ni', 'nihao', '你好'], confirm: 'during', expected: '你好' },
+  { id: 'ko-hangul', label: 'Korean · Hangul', lang: 'ko',
+    updates: ['ㅎ', '하', '한'], confirm: 'during', expected: '한' },
+  { id: 'vi-telex', label: 'Vietnamese · Telex', lang: 'vi',
+    updates: ['t', 'th', 'thi', 'thí'], confirm: 'none', expected: 'thí' },
+  { id: 'vi-vni', label: 'Vietnamese · VNI', lang: 'vi',
+    updates: ['h', 'hu', 'hủ'], confirm: 'none', expected: 'hủ' },
+  { id: 'fr-accent', label: 'French · Combining accent', lang: 'fr',
+    updates: ['e', 'e\u0301'], confirm: 'none', expected: 'é' }
+].map(item => Object.freeze({ ...item, updates: Object.freeze(item.updates) })));
+
+function getScenario(input) {
+  if (typeof input === 'string') {
+    const item = scenarios.find(s => s.id === input);
+    if (!item) throw new RangeError('Unknown scenario: ' + input);
+    return item;
+  }
+  if (!input || !/^[a-z][a-z0-9-]{1,47}$/.test(input.id ?? '') ||
+      !Array.isArray(input.updates) || !input.updates.length || input.updates.length > 100 ||
+      !input.updates.every(s => typeof s === 'string' && s.length <= 256 && !/[\r\n]/.test(s)) ||
+      !['during', 'after', 'none'].includes(input.confirm) ||
+      typeof input.expected !== 'string' || !input.expected ||
+      input.updates.at(-1).normalize() !== input.expected.normalize()) {
+    throw new TypeError('Invalid IME scenario. Check id, updates, confirm and expected text.');
+  }
+  return { id: input.id, updates: [...input.updates], expected: input.expected, confirm: input.confirm };
+}
+
+
+
+
+function shouldSubmit(event) {
+  return event.key === 'Enter' && !event.isComposing && event.keyCode !== 229 &&
+    !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey &&
+    !event.repeat && !event.defaultPrevented;
+}
+
+// This function crosses Playwright's serialization boundary. Keep it self-contained.
+function dispatchSequence(field, scenario) {
+  const win = field.ownerDocument.defaultView;
+  const isArea = field instanceof win.HTMLTextAreaElement;
+  if (!(isArea || (field instanceof win.HTMLInputElement &&
+      ['text', 'search', 'url', 'tel'].includes(field.type))) ||
+      field.readOnly || field.disabled || !field.isConnected) {
+    throw new Error('Use a connected, editable text field or textarea in a test page.');
+  }
+  if (field.value !== '') throw new Error('Start with an empty field. Existing text was left untouched.');
+  const prototype = isArea ? win.HTMLTextAreaElement.prototype : win.HTMLInputElement.prototype;
+  const set = Object.getOwnPropertyDescriptor(prototype, 'value').set;
+  const events = [];
+  function emit(event) {
+    const accepted = field.dispatchEvent(event);
+    events.push({ type: event.type, composing: event.isComposing ?? null,
+      code: event.keyCode ?? null, prevented: !accepted, value: field.value });
+    if (!field.isConnected) throw new Error('The field was removed during ' + event.type);
+    return accepted;
+  }
+  function enter(composing) {
+    const init = { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true,
+      composed: true, isComposing: composing, keyCode: 229, which: 229 };
+    const down = new win.KeyboardEvent('keydown', init);
+    if (down.keyCode !== 229 || down.isComposing !== composing) {
+      throw new Error('This environment cannot synthesize the requested IME keydown.');
+    }
+    emit(down);
+    emit(new win.KeyboardEvent('keyup', { ...init, keyCode: 13, which: 13, isComposing: false }));
+  }
+  const composition = (type, data) => emit(new win.CompositionEvent(type,
+    { bubbles: true, composed: true, data }));
+  field.focus();
+  composition('compositionstart', '');
+  let previous = '';
+  let changedAt = null;
+  for (const data of scenario.updates) {
+    composition('compositionupdate', data);
+    const init = { data, inputType: 'insertCompositionText', isComposing: true,
+      bubbles: true, composed: true, cancelable: false };
+    emit(new win.InputEvent('beforeinput', init));
+    if (field.value.normalize() !== previous.normalize()) {
+      changedAt = 'beforeinput';
+      break;
+    }
+    set.call(field, data);
+    emit(new win.InputEvent('input', init));
+    previous = data;
+    if (field.value.normalize() !== data.normalize()) {
+      changedAt = 'input';
+      break;
+    }
+  }
+  if (!changedAt && scenario.confirm === 'during') enter(true);
+  composition('compositionend', previous);
+  if (!changedAt && scenario.confirm === 'after') enter(false);
+  return { id: scenario.id, expected: scenario.expected, actual: field.value, changedAt, events };
+}
+
+function replayInField(field, scenario) {
+  return dispatchSequence(field, getScenario(scenario));
+}
+
+async function replayIME(locator, scenario) {
+  return locator.evaluate(dispatchSequence, getScenario(scenario));
+}
+
+function checkResult(trace, actual = trace.actual) {
+  const errors = [];
+  if (trace.changedAt) errors.push('Text changed unexpectedly during ' + trace.changedAt);
+  if (actual.normalize() !== trace.expected.normalize()) {
+    errors.push('Expected ' + JSON.stringify(trace.expected) + ', received ' + JSON.stringify(actual));
+  }
+  return errors;
+}
+
+// Observe the application's send ledger, including the content of the sent message.
+async function assertIME(locator, scenario, readMessages, options = {}) {
+  const item = getScenario(scenario);
+  const settle = options.settle ?? (() => new Promise(resolve => setTimeout(resolve, 30)));
+  if (typeof readMessages !== 'function') throw new TypeError('Supply a message reader.');
+  async function read() {
+    const messages = await readMessages();
+    if (!Array.isArray(messages) || !messages.every(s => typeof s === 'string')) {
+      throw new TypeError('readMessages must return a string array.');
+    }
+    return [...messages];
+  }
+  const before = await read();
+  const trace = await replayIME(locator, item);
+  await settle();
+  const current = await read();
+  const errors = checkResult(trace, await locator.inputValue());
+  if (JSON.stringify(current) !== JSON.stringify(before)) {
+    errors.push('Message history changed before deliberate Enter');
+  }
+  const fail = message => {
+    const error = new Error('[' + item.id + '] ' + message);
+    error.trace = trace;
+    throw error;
+  };
+  if (errors.length) fail(errors.join('. '));
+  await locator.press('Enter');
+  await settle();
+  const after = await read();
+  if (after.length !== before.length + 1 || before.some((s, i) => after[i] !== s) ||
+      after.at(-1).normalize() !== item.expected.normalize()) {
+    fail('Plain Enter must send the expected text exactly once');
+  }
+  return trace;
+}
+
+// Included with the package source in an offline, single-file demo.
+const $ = id => document.getElementById(id);
+const field = $('probe');
+const input = $('live');
+const select = $('scenario');
+for (const sample of scenarios) select.add(new Option(sample.label, sample.id));
+const selected = () => getScenario(select.value);
+let manual = false;
+let messages = [];
+let report;
+let captured = [];
+function element(name, text, className = '') {
+  const node = document.createElement(name);
+  node.className = className;
+  node.textContent = text;
+  return node;
+}
+function row(name, value, color) {
+  const line = element('div', '', 'row');
+  line.append(element('span', name), element('b', value, color));
+  $('summary').append(line);
+}
+function render(title, description, badge, failed, entries) {
+  $('badge').textContent = badge;
+  $('badge').dataset.error = String(failed);
+  $('result').replaceChildren(element('h2', title), element('p', description));
+  $('summary').replaceChildren();
+  $('eventTitle').textContent = 'Event log (' + entries.length + ')';
+  $('log').textContent = entries.map(e =>
+    [e.type, e.code ? 'keyCode=' + e.code : '', e.composing ? 'composing' : '',
+      e.prevented ? 'prevented' : '', e.value !== undefined ? JSON.stringify(e.value) : '']
+      .filter(Boolean).join('  ')).join('\n');
+}
+field.addEventListener('keydown', event => {
+  if (event.key !== 'Enter') return;
+  const behavior = $('handler').value;
+  if (behavior === 'blocked') return;
+  if (behavior === 'flag' && event.isComposing) return;
+  if (['safe', 'double'].includes(behavior) && !shouldSubmit(event)) return;
+  event.preventDefault();
+  messages.push(field.value);
+  field.value = '';
+});
+field.addEventListener('compositionend', () => {
+  if ($('handler').value === 'double') field.value += field.value;
+});
+function runCase(sample) {
+  messages = [];
+  field.readOnly = false;
+  field.value = '';
+  const trace = replayInField(field, sample);
+  const early = messages.length;
+  const errors = checkResult(trace);
+  if (early) errors.unshift('The app sent a message during confirmation.');
+  field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter',
+    keyCode: 13, bubbles: true, cancelable: true }));
+  trace.events.push({ type: 'keydown', code: 13, value: field.value });
+  field.readOnly = true;
+  if (messages.length !== 1 || (messages[0] ?? '').normalize() !== sample.expected.normalize()) {
+    errors.push('Ordinary Enter should send the expected text exactly once.');
+  }
+  return { ...trace, early, messages, errors };
+}
+function run(all = false) {
+  const active = document.activeElement;
+  try {
+    const sample = selected();
+    $('path').replaceChildren();
+    sample.updates.forEach((text, index) => {
+      if (index) $('path').append(' → ');
+      $('path').append(element('b', text));
+    });
+    const results = (all ? scenarios : [sample]).map(runCase);
+    report = { kind: 'synthetic', handler: $('handler').value, results };
+    const failures = results.filter(r => r.errors.length);
+    const trace = results.flatMap(r => all ? [{ type: r.id }, ...r.events] : r.events);
+    if (all) {
+      render((results.length - failures.length) + ' of ' + results.length + ' passed',
+        'One app behavior, six input sequences. Open the log to inspect the order of events.',
+        failures.length ? 'REVIEW' : 'PASS', !!failures.length, trace);
+      results.forEach((r, i) => row(scenarios[i].label,
+        r.errors.length ? r.early ? 'Early send' : 'Failed' : 'Passed', r.errors.length ? 'bad' : 'good'));
+      return;
+    }
+    const r = results[0];
+    const title = r.early ? 'Sent too soon.' : r.actual !== '' && checkResult(r).length ?
+      'The text changed.' : failures.length ? 'Enter was blocked.' : 'Sent exactly once.';
+    const detail = r.early ? 'The first Enter should confirm the word. Choose the key 229 guard to see the fix.' :
+      r.errors[0] || 'The draft survived composition. A deliberate Enter sent the expected text.';
+    render(title, detail, failures.length ? 'FAIL' : 'PASS', !!failures.length, trace);
+    row('Expected draft', r.expected);
+    row('Draft after composition', r.actual || '(empty)', checkResult(r).length ? 'bad' : 'good');
+    row('Sent before plain Enter', r.early, r.early ? 'bad' : 'good');
+    row('Messages sent in total', r.messages.length, r.messages.length === 1 ? 'good' : 'bad');
+  } catch (e) {
+    report = null;
+    render('Replay unavailable', e.message, 'ERROR', true, []);
+  } finally {
+    field.readOnly = true;
+    if (active && active !== document.body) active.focus({ preventScroll: true });
+    else field.blur();
+    $('download').disabled = !report;
+  }
+}
+function showCapture() {
+  const match = input.value.normalize() === selected().expected.normalize();
+  report = { kind: 'manual-summary', sample: select.value, matches: match, events: captured };
+  render(match ? 'Sample matches.' : 'Keyboard monitor',
+    'The report contains event types, control keys and text lengths. Typed text stays out of the file.',
+    match ? 'MATCH' : 'LOCAL', false, captured);
+  row('Recorded events', captured.length + ' / 200');
+  row('Text matches sample', match ? 'Yes' : 'No');
+  $('download').disabled = !captured.length;
+}
+for (const name of ['compositionstart', 'compositionupdate', 'compositionend', 'keydown', 'keyup', 'beforeinput', 'input']) {
+  input.addEventListener(name, event => {
+    if (!manual) return;
+    if (captured.length < 200) captured.push({
+      type: name, composing: event.isComposing ?? null,
+      code: [13, 27, 229].includes(event.keyCode) ? event.keyCode : null,
+      length: [...input.value].length
+    });
+    showCapture();
+  });
+}
+function changeMode(useLive) {
+  manual = useLive;
+  input.value = '';
+  captured = [];
+  $('manual').hidden = !manual;
+  $('examples').hidden = manual;
+  $('lab').setAttribute('aria-pressed', String(!manual));
+  $('capture').setAttribute('aria-pressed', String(manual));
+  $('mode').textContent = manual ? 'YOUR KEYBOARD' : 'SIMULATED EVENTS';
+  $('target').textContent = selected().expected;
+  $('note').textContent = manual ? 'Changing the sample or mode clears this session. No data is uploaded.' :
+    'These examples simulate browser events. Confirm fixes on devices with native input methods.';
+  if (manual) showCapture();
+  else run();
+}
+$('lab').onclick = () => changeMode(false);
+$('capture').onclick = () => changeMode(true);
+$('clear').onclick = () => changeMode(true);
+select.onchange = () => changeMode(manual);
+$('handler').onchange = () => run();
+$('run').onclick = () => run();
+$('all').onclick = () => run(true);
+$('download').onclick = () => {
+  if (!report) return;
+  const file = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(file);
+  link.download = 'typeworld-' + report.kind + '.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+};
+changeMode(false);
+</script>
+</body></html>
