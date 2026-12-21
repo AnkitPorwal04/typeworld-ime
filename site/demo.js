@@ -76,7 +76,7 @@ function run(all = false) {
     const trace = results.flatMap(r => all ? [{ type: r.id }, ...r.events] : r.events);
     if (all) {
       render((results.length - failures.length) + ' of ' + results.length + ' passed',
-        'One app behavior, six input sequences. Open the log to inspect the order of events.',
+        'Open the event log to see what happened in each example.',
         failures.length ? 'REVIEW' : 'PASS', !!failures.length, trace);
       results.forEach((r, i) => row(scenarios[i].label,
         r.errors.length ? r.early ? 'Early send' : 'Failed' : 'Passed', r.errors.length ? 'bad' : 'good'));
@@ -86,7 +86,7 @@ function run(all = false) {
     const title = r.early ? 'Sent too soon.' : r.actual !== '' && checkResult(r).length ?
       'The text changed.' : failures.length ? 'Enter was blocked.' : 'Sent exactly once.';
     const detail = r.early ? 'The first Enter should confirm the word. Choose the key 229 guard to see the fix.' :
-      r.errors[0] || 'The draft survived composition. A deliberate Enter sent the expected text.';
+      r.errors[0] || 'The app kept the draft until the test pressed Enter to send it.';
     render(title, detail, failures.length ? 'FAIL' : 'PASS', !!failures.length, trace);
     row('Expected draft', r.expected);
     row('Draft after composition', r.actual || '(empty)', checkResult(r).length ? 'bad' : 'good');

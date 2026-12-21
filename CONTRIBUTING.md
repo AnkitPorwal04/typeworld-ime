@@ -1,14 +1,22 @@
 # Contributing a keyboard case
 
-A useful contribution demonstrates a behavior the current tests miss. You can start with a browser and a keyboard you already use.
+If your keyboard does something the examples miss, we’d love to hear about it. A short report is enough to get started.
 
-1. Open the [lab](https://zorroson2110.github.io/typeworld-ime/) or download `docs/index.html`. Choose **Try my keyboard**.
-2. Pick a sample and type it using your normal input method. Use only the public sample phrase. Try the same steps twice. Note any differences between a physical keyboard and a software keyboard.
-3. Save the report. Read it before sharing. The manual report contains event types, a small allowlist of control codes, composition flags and text lengths. The text comparison is local. Avoid personal data, account names, client logs or private messages.
-4. Describe the OS, browser, input method and versions, key steps, expected outcome and actual outcome. Include a reduced test whenever possible. A manually observed sequence is evidence, not an executable fixture by itself.
-5. Add a small fixture to `src/cases.js` and a regression test to `test/core.test.js` or `test/browser.js`. Include a control that should pass. Mark synthetic assumptions clearly and explain why the existing cases don't cover it.
+## Report a bug
 
-## Example custom case
+Open the [keyboard lab](https://zorroson2110.github.io/typeworld-ime/), choose **Try my keyboard**, and type one of the sample words. If something looks off, try it again and note the exact step where it happens.
+
+A detail as small as “the first word repeats when I press Space and start typing the next word” can make a bug much easier to reproduce.
+
+[Open an issue](https://github.com/zorroson2110/typeworld-ime/issues/new?template=keyboard.md) with your browser, operating system, input method and their versions. Include what you typed, what you expected and what appeared on screen.
+
+If you attach a report, read it first. The lab saves event types, a few control key codes, composition flags and text lengths. Use the sample words and keep private messages and account details out of the issue.
+
+## Add a test
+
+Show the smallest sequence that triggers the bug and a similar case that should still work. Tell us which steps you observed on your device and which ones the test approximates.
+
+Add the sequence to `src/cases.js` and the test to `test/core.test.js` or `test/browser.js`. For example, here’s how you might model a change of tone on the same vowel.
 
 ```js
 const sample = {
@@ -23,11 +31,13 @@ Each update is the full draft after a replacement. Use `during` for a confirming
 
 For a new built-in case, add a label and language, update the ID union in `src/index.d.ts`, and revise sample counts in the demo, browser tests and README. Run `npm test` and `npm run test:browser`. Rebuild the standalone lab with `npm run build` and copy `dist/index.html` to `docs/index.html` when the lab changes.
 
-## Where help matters
+## Looking for a place to start?
 
 - Compare Vietnamese Telex on macOS with UniKey on Windows. What happens after a space followed by another word?
 - Add a test that distinguishes canceling composition from closing a dialog with Escape.
 - Compare a mobile Korean keyboard with a desktop keyboard when deleting part of a syllable.
 - Demonstrate a real controlled React input with a test that catches stale state after composition.
 
-Keep each pull request focused. Report how you checked the fix. Review generated code carefully. Avoid duplicate cases that differ only by the spelling of the sample. Contributions use the project's MIT license.
+One bug per pull request makes review easier. Include the steps you used to check your fix. If an existing test already covers the same behavior, explain what the new case catches.
+
+Contributions are covered by the project’s MIT license.

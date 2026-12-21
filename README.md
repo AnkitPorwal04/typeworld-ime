@@ -1,14 +1,18 @@
 # TypeWorld IME
 
-**Catch the Enter key that sends a half-written message.** Six multilingual regression cases for Playwright and ordinary browser tests. Zero runtime dependencies. MIT licensed.
+You type `にほん`, choose `日本`, and press Enter to confirm the word. Your chat app sends it before you’ve finished the sentence.
+
+TypeWorld IME helps you catch that bug in a Playwright test. It replays the steps your app sees while someone is composing text, then checks that a second Enter sends the finished message exactly once.
 
 [Try the keyboard lab](https://zorroson2110.github.io/typeworld-ime/) · [Add a scenario](CONTRIBUTING.md) · [Read the tests](test/browser.js) · [Download v0.1.0](https://github.com/zorroson2110/typeworld-ime/releases/tag/v0.1.0)
 
-When someone confirms a word with Enter, the draft should survive. When they press Enter again, the app should send that message once. A test that only fills a textarea with finished text skips the first half of that story.
+## See it happen
 
-## Try it offline
+Open the [lab](https://zorroson2110.github.io/typeworld-ime/) and leave the Japanese example selected. Choose **Check isComposing only**. The message still goes out too early. Open the event log and you’ll see why. In this example, `compositionend` fires before the Enter key reaches the app, so `isComposing` is already false.
 
-Download [the standalone lab](https://github.com/zorroson2110/typeworld-ime/releases/download/v0.1.0/typeworld-lab.html) and open it in a browser. Choose **Check isComposing only** with the Japanese example. Switch to **Guard composition and key 229** and compare the event logs. Under **Try my keyboard**, inspect a real input method on your device. The lab sends no telemetry.
+Now choose **Guard composition and key 229**. The draft stays in the box until the next Enter.
+
+You can also [download the lab](https://github.com/zorroson2110/typeworld-ime/releases/download/v0.1.0/typeworld-lab.html) and open it offline. **Try my keyboard** lets you see the events your own browser produces. Everything stays on your device.
 
 ## Install from GitHub
 
@@ -16,7 +20,9 @@ Download [the standalone lab](https://github.com/zorroson2110/typeworld-ime/rele
 npm install --save-dev https://github.com/zorroson2110/typeworld-ime/releases/download/v0.1.0/typeworld-ime-0.1.0.tgz
 ```
 
-Use your existing Playwright installation. This is an ES module with TypeScript declarations. You can also run the [complete browser example](test/browser.js) in this repository.
+If you already use Playwright, point this test at your chat page and change the selectors to match your app. For a working example with a tiny chat form, see [the browser tests](test/browser.js).
+
+**Run this against a test page that can’t send real messages.** The helper presses Enter.
 
 ```js
 import { test } from '@playwright/test';
@@ -34,7 +40,7 @@ for (const sample of scenarios) {
 }
 ```
 
-Use an isolated test page with a fake transport. **The helper presses Enter and can submit a message.** Point the reader at an ordered list of outgoing message bodies only. Begin with a connected, empty, editable text field or textarea. The test fails if the draft changes unexpectedly, the message list changes during composition, or a deliberate Enter fails to append exactly one correct message.
+Start with an empty text field. The last argument reads the outgoing messages in order. Return just the message text, without names or timestamps. The test checks the draft, looks for early sends, then checks the text and number of messages after Enter.
 
 ## What's covered
 
@@ -47,9 +53,13 @@ Use an isolated test page with a fake transport. **The helper presses Enter and 
 | vi-vni | hủ | Final vowel changes during composition |
 | fr-accent | é | Decomposed and precomposed text compare equally |
 
-These are **synthetic event sequences**. Each update replaces the current draft using the browser's native value setter. The cases model app-level behavior, without emulating the full operating system, physical key mapping, candidate window or trusted browser default actions. The Vietnamese fixtures model text replacement, so use a real keyboard to check Telex or VNI keystrokes. The supported targets are single-line text, search, tel, URL inputs and textareas. Rich editors, native apps and terminal input are outside the current scope.
+The tests simulate browser events. For example, the Telex case changes `thi` to `thí` and checks what the app does with the new text. To check which keys produce that change on a particular device, try the actual keyboard.
+
+You can test a `<textarea>` or an `<input>` of type `text`, `search`, `tel`, or `url`. Rich text editors, native apps and terminals aren’t supported yet.
 
 ## API
+
+The package is an ES module with TypeScript declarations and no runtime dependencies.
 
 - `assertIME(locator, scenario, readMessages, { settle }?)` checks the draft and submits once. Returns the composition trace. The default 30 ms wait is for synchronous apps. Supply a callback that waits for your test app to become idle after each phase when work is asynchronous.
 - `replayIME(locator, scenario)` replays only composition through Playwright. Assert your own app behavior for search fields or tag pickers.
@@ -81,4 +91,4 @@ Read the [contribution guide](CONTRIBUTING.md) before sharing keyboard reports. 
 
 ## Background
 
-See the [Playwright discussion](https://github.com/microsoft/playwright/issues/5777), [Safari event order report](https://github.com/assistant-ui/assistant-ui/issues/8319) and [Vietnamese duplication example](https://github.com/zen-browser/desktop/issues/13801). These projects illustrate the problem. They have no affiliation with TypeWorld IME.
+See the [Playwright discussion](https://github.com/microsoft/playwright/issues/5777), [Safari event order report](https://github.com/assistant-ui/assistant-ui/issues/8319) and [Vietnamese duplication example](https://github.com/zen-browser/desktop/issues/13801).
