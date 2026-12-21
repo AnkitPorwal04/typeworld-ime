@@ -59,7 +59,11 @@ You can test a `<textarea>` or an `<input>` of type `text`, `search`, `tel`, or 
 
 ## Does your handler check both signals?
 
-A handler that checks only `keyCode === 229` can pass a test where every confirming Enter uses 229. Pair the built-in `ja-webkit` case with this synthetic event to test `isComposing` on its own. This example requires the current main branch.
+A handler that checks only `keyCode === 229` can pass a test where every confirming Enter uses 229. Pair the built-in `ja-webkit` case with this synthetic event to test `isComposing` on its own. The `confirmKeyCode` option was added after v0.1.0. Install the current source to try it.
+
+```sh
+npm install --save-dev github:zorroson2110/typeworld-ime
+```
 
 ```js
 const composingEnter = {
