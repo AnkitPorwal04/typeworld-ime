@@ -11,8 +11,8 @@ jobs:
       matrix:
         engine: [chromium, firefox, webkit]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
       - run: npm install --ignore-scripts --no-audit --no-fund
@@ -27,44 +27,76 @@ jobs:
           cmp dist/builder/index.html docs/builder/index.html
       - run: npm pack --dry-run
 
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {engine: chromium, python: '3.12'}
+          - {engine: firefox, python: '3.10'}
+          - {engine: webkit, python: '3.13'}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: node scripts/python-assets.js
+      - name: Test the installed wheel
+        run: |
+          python -m pip wheel --no-deps ./python -w wheels
+          python -m pip install pytest-playwright wheels/*.whl
+          python -m playwright install --with-deps ${{ matrix.engine }}
+          python -m pytest -q python/tests --browser ${{ matrix.engine }}
+          python python/check_async.py ${{ matrix.engine }}
+      - uses: actions/upload-artifact@v4
+        if: matrix.engine == 'chromium' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          name: python-wheel
+          path: wheels/typeworld_ime-0.1.0-py3-none-any.whl
+          if-no-files-found: error
+          retention-days: 2
+
   release:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'zorroson2110/typeworld-ime' && startsWith(github.event.head_commit.message, 'Release v0.2.0 ')
-    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'zorroson2110/typeworld-ime' && startsWith(github.event.head_commit.message, 'Release Python v0.1.0 ')
+    needs: [test, python]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
+      actions: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/download-artifact@v4
         with:
-          node-version: 24
-      - name: Package the tested source
-        run: |
-          test "$(node -p 'require("./package.json").version')" = 0.2.0
-          npm pack --ignore-scripts
-          cp docs/index.html typeworld-lab.html
-          cp docs/builder/index.html typeworld-builder.html
-          sha256sum typeworld-ime-0.2.0.tgz typeworld-lab.html typeworld-builder.html > SHA256SUMS
-      - name: Publish and verify downloads
+          name: python-wheel
+          path: wheels
+      - name: Publish the tested wheel and offline builder
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          cp docs/builder/index.html wheels/typeworld-builder.html
+          cd wheels
+          wheel=typeworld_ime-0.1.0-py3-none-any.whl
+          sha256sum "$wheel" typeworld-builder.html > SHA256SUMS
           cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
-          [Build a Playwright test](https://zorroson2110.github.io/typeworld-ime/builder/) for the moment Enter confirms a word. Compare four handlers, save a short example as JSON, or download a test for a local chat page. The two HTML downloads also work offline.
-
-          This release adds a way to simulate a composing Enter with key code 13. Pair it with the Japanese example to catch handlers that rely on only one signal. Thanks to RafalW3bCraft for the controlled React textarea tests in [#4](https://github.com/zorroson2110/typeworld-ime/pull/4).
+          [Build a pytest test](https://zorroson2110.github.io/typeworld-ime/builder/) for multilingual chat input. Choose Python and download the example. Check whether Enter confirms a word or sends a message too early.
 
           ```sh
-          npm install --save-dev https://github.com/zorroson2110/typeworld-ime/releases/download/v0.2.0/typeworld-ime-0.2.0.tgz
+          python -m pip install pytest-playwright https://github.com/zorroson2110/typeworld-ime/releases/download/python-v0.1.0/typeworld_ime-0.1.0-py3-none-any.whl
+          python -m playwright install chromium
+          python -m pytest -q
           ```
 
-          [Share a keyboard case](https://github.com/zorroson2110/typeworld-ime/blob/main/CONTRIBUTING.md) using invented examples.
+          See the [Python guide](https://github.com/zorroson2110/typeworld-ime/tree/python-v0.1.0/python) for async Playwright, JSON cases and local test pages. The HTML download works offline.
           NOTES
-          gh release create v0.2.0 --target "$GITHUB_SHA" --title 'TypeWorld IME v0.2.0' --notes-file "$RUNNER_TEMP/notes.md" typeworld-ime-0.2.0.tgz typeworld-lab.html typeworld-builder.html SHA256SUMS
-          gh release view v0.2.0 --json url,isDraft,assets --jq '{url,isDraft,assets:[.assets[].name]}'
-          gh release download v0.2.0 --dir "$RUNNER_TEMP/check"
+          gh release create python-v0.1.0 --latest=false --target "$GITHUB_SHA" --title 'TypeWorld for Python v0.1.0' --notes-file "$RUNNER_TEMP/notes.md" "$wheel" typeworld-builder.html SHA256SUMS
+          gh release download python-v0.1.0 --dir "$RUNNER_TEMP/check"
           cd "$RUNNER_TEMP/check"
-          sha256sum -c "$GITHUB_WORKSPACE/SHA256SUMS"
+          sha256sum -c "$GITHUB_WORKSPACE/wheels/SHA256SUMS"

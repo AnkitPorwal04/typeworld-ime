@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Build a Playwright regression test for your keyboard sequence. Compare Enter handlers, export a sample, and test an isolated chat form.">
+<meta name="description" content="Build a Python or JavaScript Playwright regression test for your keyboard sequence. Compare Enter handlers, export a sample, and test an isolated chat form.">
 <title>TypeWorld · IME test builder</title>
 <style>/* theme */</style>
 </head>
@@ -48,6 +48,8 @@
 <section class="export">
 <h2>Get your Playwright test</h2>
 <p>The example runs in a blank browser tab. It presses Enter and checks that the final text arrives exactly once.</p>
+<label for="language">Test language</label>
+<select id="language"><option value="js">JavaScript · Playwright Test</option><option value="python">Python · pytest</option></select>
 <div class="tabs" role="group" aria-label="Test target"><button id="demo" aria-pressed="true">Built-in example</button><button id="own" aria-pressed="false">My local app</button></div>
 <div id="target" hidden>
 <p class="warning">This test presses Enter. Use a local test page that cannot send real messages. Start with an empty, editable field.</p>
@@ -62,8 +64,8 @@
 <div class="flex actions"><b id="filename"></b><div><button id="copy">Copy code</button><button id="save">Download test ↓</button></div></div>
 <div role="status" id="notice"></div>
 <details id="preview"><summary>Preview the test</summary><pre id="code" tabindex="0"></pre></details>
-<h3>Run it in a Node project</h3>
-<p>Save the test in the project root. Run these commands there with Node 22 or newer.</p><pre id="commands" tabindex="0"></pre>
+<h3 id="runHeading">Run it in a Node project</h3>
+<p id="runHint">Save the test in the project root. Run these commands there with Node 22 or newer.</p><pre id="commands" tabindex="0"></pre>
 </section>
 <footer class="flex"><span>These tests simulate input. Verify device-specific bugs with a real keyboard.</span>
 <a href="https://github.com/zorroson2110/typeworld-ime/blob/main/CONTRIBUTING.md">Contribute a case ↗</a></footer>

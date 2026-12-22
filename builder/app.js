@@ -87,6 +87,11 @@ function showComparison() {
     e.code ? 'code ' + e.code : '', JSON.stringify(e.value)].filter(Boolean).join('  ')).join('\n');
 }
 function exportTest() {
+  const python = $('language').value === 'python';
+  $('runHeading').textContent = python ? 'Run it with pytest' : 'Run it in a Node project';
+  $('runHint').textContent = python ?
+    'Save the test in an empty folder. Run these commands there in a Python 3.10+ virtual environment.' :
+    'Save the test in the project root. Run these commands there with Node 22 or newer.';
   code = '';
   $('notice').textContent = '';
   warn('targetError');
@@ -99,18 +104,23 @@ function exportTest() {
         try { document.createDocumentFragment().querySelector(selector); }
         catch { throw new Error('Check the syntax of both CSS selectors.'); }
       }
-      code = makeSpec(sample, target);
+      code = python ? makePySpec(sample, target) : makeSpec(sample, target);
     } catch (error) { warn('targetError', error.message); }
   }
-  const name = code ? sample.id + '.spec.mjs' : '';
+  const name = !code ? '' : python ? 'test_' + sample.id.replaceAll('-', '_') + '.py' : sample.id + '.spec.mjs';
   $('filename').textContent = name || 'Resolve the highlighted fields to export.';
   $('code').textContent = code;
   $('save').disabled = $('copy').disabled = !code;
-  $('commands').textContent = code ? [
+  const instructions = python ? [
+    'python -m pip install pytest-playwright https://github.com/zorroson2110/typeworld-ime/releases/download/python-v0.1.0/typeworld_ime-0.1.0-py3-none-any.whl',
+    'python -m playwright install chromium',
+    'python -m pytest -q ' + name
+  ] : [
     'npm install -D @playwright/test https://github.com/zorroson2110/typeworld-ime/releases/download/v0.2.0/typeworld-ime-0.2.0.tgz',
     'npx playwright install chromium',
     'npx playwright test ' + name + ' --browser=chromium'
-  ].join('\n') : 'Fix the test settings first.';
+  ];
+  $('commands').textContent = code ? instructions.join('\n') : 'Fix the test settings first.';
 }
 function refresh() {
   sample = null;
@@ -170,7 +180,9 @@ $('reset').onclick = () => populate(samples[0], true);
 $('own').onclick = () => targetMode(true);
 $('demo').onclick = () => targetMode(false);
 $('saveCase').onclick = () => download(sample.id + '.json', JSON.stringify(sample, null, 2) + '\n', 'application/json');
-$('save').onclick = () => download(sample.id + '.spec.mjs', code, 'text/javascript');
+$('language').onchange = exportTest;
+$('save').onclick = () => download($('filename').textContent, code,
+  $('language').value === 'python' ? 'text/x-python' : 'text/javascript');
 $('copy').onclick = async () => {
   try {
     await navigator.clipboard.writeText(code);

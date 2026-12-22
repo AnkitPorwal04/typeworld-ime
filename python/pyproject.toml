@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "typeworld-ime"
+version = "0.1.0"
+description = "Catch premature Enter and lost drafts in multilingual Playwright tests"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["playwright", "ime", "testing", "composition", "i18n"]
+
+[project.optional-dependencies]
+browser = ["playwright>=1.45,<2"]
+test = ["pytest>=8", "pytest-playwright>=0.5", "playwright>=1.45,<2"]
+
+[project.urls]
+Source = "https://github.com/zorroson2110/typeworld-ime"
+Builder = "https://zorroson2110.github.io/typeworld-ime/builder/"
+
+[tool.setuptools.package-data]
+typeworld_ime = ["_sequence.js", "_scenarios.json", "py.typed"]

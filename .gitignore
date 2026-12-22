@@ -6,3 +6,9 @@ dist/
 .npmrc
 test-results/
 generated-specs-*/
+__pycache__/
+*.egg-info/
+python/build/
+*.whl
+.pytest_cache/
+.venv/

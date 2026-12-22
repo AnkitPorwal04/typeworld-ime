@@ -1,0 +1,64 @@
+{
+  "ja-webkit": {
+    "id": "ja-webkit",
+    "updates": [
+      "に",
+      "にほ",
+      "にほん",
+      "日本"
+    ],
+    "expected": "日本",
+    "confirm": "after"
+  },
+  "zh-pinyin": {
+    "id": "zh-pinyin",
+    "updates": [
+      "n",
+      "ni",
+      "nihao",
+      "你好"
+    ],
+    "expected": "你好",
+    "confirm": "during"
+  },
+  "ko-hangul": {
+    "id": "ko-hangul",
+    "updates": [
+      "ㅎ",
+      "하",
+      "한"
+    ],
+    "expected": "한",
+    "confirm": "during"
+  },
+  "vi-telex": {
+    "id": "vi-telex",
+    "updates": [
+      "t",
+      "th",
+      "thi",
+      "thí"
+    ],
+    "expected": "thí",
+    "confirm": "none"
+  },
+  "vi-vni": {
+    "id": "vi-vni",
+    "updates": [
+      "h",
+      "hu",
+      "hủ"
+    ],
+    "expected": "hủ",
+    "confirm": "none"
+  },
+  "fr-accent": {
+    "id": "fr-accent",
+    "updates": [
+      "e",
+      "é"
+    ],
+    "expected": "é",
+    "confirm": "none"
+  }
+}

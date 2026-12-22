@@ -6,6 +6,10 @@ TypeWorld IME helps you catch that bug in a Playwright test. It replays the step
 
 [Build a Playwright test](https://zorroson2110.github.io/typeworld-ime/builder/) · [Try the keyboard lab](https://zorroson2110.github.io/typeworld-ime/) · [Add a scenario](CONTRIBUTING.md) · [Read the tests](test/browser.js) · [Download v0.2.0](https://github.com/zorroson2110/typeworld-ime/releases/tag/v0.2.0)
 
+## Python and pytest
+
+Choose **Python · pytest** in the [builder](https://zorroson2110.github.io/typeworld-ime/builder/), download a test and run the three commands it shows. The [Python package](python/README.md) works with sync and async Playwright. You can reuse the same case JSON across both languages.
+
 ## See it happen
 
 Open the [lab](https://zorroson2110.github.io/typeworld-ime/) and leave the Japanese example selected. Choose **Check isComposing only**. The message still goes out too early. Open the event log and you’ll see why. In this example, `compositionend` fires before the Enter key reaches the app, so `isComposing` is already false.
@@ -24,7 +28,7 @@ Open the [test builder](https://zorroson2110.github.io/typeworld-ime/builder/) o
 
 The four comparisons always use the built-in handlers. Your app is only opened when you run the downloaded test. Use **Save JSON** to share a small example someone else can load in the builder.
 
-## Install from GitHub
+## Install the JavaScript package from GitHub
 
 ```sh
 npm install --save-dev https://github.com/zorroson2110/typeworld-ime/releases/download/v0.2.0/typeworld-ime-0.2.0.tgz

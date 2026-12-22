@@ -79,3 +79,42 @@ export function makeSpec(input, target = null) {
     ''
   ].join('\n');
 }
+
+// readCase emits only strings, lists and integers, all valid Python literals.
+export function makePySpec(input, target = null) {
+  const sample = readCase(input);
+  const local = target === null ? null : localTarget(target);
+  const setup = local ? [
+    '    # Use a disposable local page with sending disabled.',
+    '    page.goto(' + literal(local.url) + ')',
+    '    field = page.locator(' + literal('css=' + local.field) + ')',
+    '    messages = page.locator(' + literal('css=' + local.messages) + ')'
+  ] : [
+    '    page.set_content("<textarea></textarea><ol></ol>")',
+    '    field = page.locator("textarea")',
+    '    messages = page.locator("li")',
+    '    field.evaluate("""box => {',
+    "        box.addEventListener('keydown', event => {",
+    "            if (event.key !== 'Enter' || event.shiftKey) return;",
+    '            if (event.isComposing || event.keyCode === 229) return;',
+    '            event.preventDefault();',
+    "            const item = document.createElement('li');",
+    '            item.textContent = box.value;',
+    "            document.querySelector('ol').append(item);",
+    "            box.value = '';",
+    '        });',
+    '    }""")'
+  ];
+  return [
+    'from typeworld_ime import assert_ime',
+    '',
+    'SAMPLE = ' + literal(sample),
+    '',
+    '',
+    'def test_composer(page):',
+    ...setup,
+    '    field.wait_for()',
+    '    assert_ime(field, SAMPLE, messages.all_text_contents)',
+    ''
+  ].join('\n');
+}

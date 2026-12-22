@@ -53,3 +53,7 @@ cp dist/builder/index.html docs/builder/index.html
 One bug per pull request makes review easier. Include the steps you used to check your fix. If an existing test already covers the same behavior, explain what the new case catches.
 
 Contributions are covered by the project’s MIT license.
+
+## Python tests
+
+The Python wheel carries the same event function and presets as the JavaScript library. After changing either, run `node scripts/python-assets.js --write`. Commit the resulting files in `python/`. See [the Python guide](python/README.md) for the test commands. Please include a failing control any time you extend the checks.

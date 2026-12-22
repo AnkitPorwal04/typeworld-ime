@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Build a Playwright regression test for your keyboard sequence. Compare Enter handlers, export a sample, and test an isolated chat form.">
+<meta name="description" content="Build a Python or JavaScript Playwright regression test for your keyboard sequence. Compare Enter handlers, export a sample, and test an isolated chat form.">
 <title>TypeWorld · IME test builder</title>
 <style>:root{--paper:#f6f7f1;--ink:#172e29;--muted:#536861;--green:#126243;--line:#d6dfd4;--lime:#c4fc91;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
 *{box-sizing:border-box}
@@ -116,6 +116,8 @@ footer{font-size:14px;padding:24px 0 32px;flex-wrap:wrap}
 <section class="export">
 <h2>Get your Playwright test</h2>
 <p>The example runs in a blank browser tab. It presses Enter and checks that the final text arrives exactly once.</p>
+<label for="language">Test language</label>
+<select id="language"><option value="js">JavaScript · Playwright Test</option><option value="python">Python · pytest</option></select>
 <div class="tabs" role="group" aria-label="Test target"><button id="demo" aria-pressed="true">Built-in example</button><button id="own" aria-pressed="false">My local app</button></div>
 <div id="target" hidden>
 <p class="warning">This test presses Enter. Use a local test page that cannot send real messages. Start with an empty, editable field.</p>
@@ -130,8 +132,8 @@ footer{font-size:14px;padding:24px 0 32px;flex-wrap:wrap}
 <div class="flex actions"><b id="filename"></b><div><button id="copy">Copy code</button><button id="save">Download test ↓</button></div></div>
 <div role="status" id="notice"></div>
 <details id="preview"><summary>Preview the test</summary><pre id="code" tabindex="0"></pre></details>
-<h3>Run it in a Node project</h3>
-<p>Save the test in the project root. Run these commands there with Node 22 or newer.</p><pre id="commands" tabindex="0"></pre>
+<h3 id="runHeading">Run it in a Node project</h3>
+<p id="runHint">Save the test in the project root. Run these commands there with Node 22 or newer.</p><pre id="commands" tabindex="0"></pre>
 </section>
 <footer class="flex"><span>These tests simulate input. Verify device-specific bugs with a real keyboard.</span>
 <a href="https://github.com/zorroson2110/typeworld-ime/blob/main/CONTRIBUTING.md">Contribute a case ↗</a></footer>
@@ -377,6 +379,45 @@ function makeSpec(input, target = null) {
   ].join('\n');
 }
 
+// readCase emits only strings, lists and integers, all valid Python literals.
+function makePySpec(input, target = null) {
+  const sample = readCase(input);
+  const local = target === null ? null : localTarget(target);
+  const setup = local ? [
+    '    # Use a disposable local page with sending disabled.',
+    '    page.goto(' + literal(local.url) + ')',
+    '    field = page.locator(' + literal('css=' + local.field) + ')',
+    '    messages = page.locator(' + literal('css=' + local.messages) + ')'
+  ] : [
+    '    page.set_content("<textarea></textarea><ol></ol>")',
+    '    field = page.locator("textarea")',
+    '    messages = page.locator("li")',
+    '    field.evaluate("""box => {',
+    "        box.addEventListener('keydown', event => {",
+    "            if (event.key !== 'Enter' || event.shiftKey) return;",
+    '            if (event.isComposing || event.keyCode === 229) return;',
+    '            event.preventDefault();',
+    "            const item = document.createElement('li');",
+    '            item.textContent = box.value;',
+    "            document.querySelector('ol').append(item);",
+    "            box.value = '';",
+    '        });',
+    '    }""")'
+  ];
+  return [
+    'from typeworld_ime import assert_ime',
+    '',
+    'SAMPLE = ' + literal(sample),
+    '',
+    '',
+    'def test_composer(page):',
+    ...setup,
+    '    field.wait_for()',
+    '    assert_ime(field, SAMPLE, messages.all_text_contents)',
+    ''
+  ].join('\n');
+}
+
 const $ = id => document.getElementById(id);
 const samples = [...scenarios, {
   id: 'vi-enter', label: 'Vietnamese · Enter with code 13', confirm: 'during',
@@ -466,6 +507,11 @@ function showComparison() {
     e.code ? 'code ' + e.code : '', JSON.stringify(e.value)].filter(Boolean).join('  ')).join('\n');
 }
 function exportTest() {
+  const python = $('language').value === 'python';
+  $('runHeading').textContent = python ? 'Run it with pytest' : 'Run it in a Node project';
+  $('runHint').textContent = python ?
+    'Save the test in an empty folder. Run these commands there in a Python 3.10+ virtual environment.' :
+    'Save the test in the project root. Run these commands there with Node 22 or newer.';
   code = '';
   $('notice').textContent = '';
   warn('targetError');
@@ -478,18 +524,23 @@ function exportTest() {
         try { document.createDocumentFragment().querySelector(selector); }
         catch { throw new Error('Check the syntax of both CSS selectors.'); }
       }
-      code = makeSpec(sample, target);
+      code = python ? makePySpec(sample, target) : makeSpec(sample, target);
     } catch (error) { warn('targetError', error.message); }
   }
-  const name = code ? sample.id + '.spec.mjs' : '';
+  const name = !code ? '' : python ? 'test_' + sample.id.replaceAll('-', '_') + '.py' : sample.id + '.spec.mjs';
   $('filename').textContent = name || 'Resolve the highlighted fields to export.';
   $('code').textContent = code;
   $('save').disabled = $('copy').disabled = !code;
-  $('commands').textContent = code ? [
+  const instructions = python ? [
+    'python -m pip install pytest-playwright https://github.com/zorroson2110/typeworld-ime/releases/download/python-v0.1.0/typeworld_ime-0.1.0-py3-none-any.whl',
+    'python -m playwright install chromium',
+    'python -m pytest -q ' + name
+  ] : [
     'npm install -D @playwright/test https://github.com/zorroson2110/typeworld-ime/releases/download/v0.2.0/typeworld-ime-0.2.0.tgz',
     'npx playwright install chromium',
     'npx playwright test ' + name + ' --browser=chromium'
-  ].join('\n') : 'Fix the test settings first.';
+  ];
+  $('commands').textContent = code ? instructions.join('\n') : 'Fix the test settings first.';
 }
 function refresh() {
   sample = null;
@@ -549,7 +600,9 @@ $('reset').onclick = () => populate(samples[0], true);
 $('own').onclick = () => targetMode(true);
 $('demo').onclick = () => targetMode(false);
 $('saveCase').onclick = () => download(sample.id + '.json', JSON.stringify(sample, null, 2) + '\n', 'application/json');
-$('save').onclick = () => download(sample.id + '.spec.mjs', code, 'text/javascript');
+$('language').onchange = exportTest;
+$('save').onclick = () => download($('filename').textContent, code,
+  $('language').value === 'python' ? 'text/x-python' : 'text/javascript');
 $('copy').onclick = async () => {
   try {
     await navigator.clipboard.writeText(code);
