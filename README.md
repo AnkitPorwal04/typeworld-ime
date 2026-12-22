@@ -36,6 +36,8 @@ npm install --save-dev https://github.com/zorroson2110/typeworld-ime/releases/do
 
 If you already use Playwright, point this test at your chat page and change the selectors to match your app. For a working example with a tiny chat form, see [the browser tests](test/browser.js).
 
+The [tag picker example](test/browser.js#L49) shows why confirming 日本 with Enter should leave the text in the field. Only the next Enter adds a tag to the existing list.
+
 **Run this against a test page that can’t send real messages.** The helper presses Enter.
 
 ```js
