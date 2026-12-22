@@ -46,12 +46,33 @@ try {
     };
   </script>`);
   await assert.rejects(assertIME(field, composingEnter, read), /before deliberate/);
-  await page.setContent(`<input><ol></ol><script>
-    document.querySelector('input').onkeydown = e => {
-      if (!e.isComposing) document.querySelector('ol').append(document.createElement('li'));
-    };
-  </script>`);
-  await assert.rejects(assertIME(page.locator('input'), 'ja-webkit', read), /before deliberate/);
+  // Simulate a tag picker whose first tag was saved earlier. In ja-webkit the
+  // confirming Enter follows compositionend: isComposing is false, keyCode is 229.
+  const tagInput = page.getByLabel('Add a tag');
+  const readTags = () => page.getByRole('listitem').allTextContents();
+  async function mountTagPicker(check229) {
+    await page.setContent('<input aria-label="Add a tag"><ul><li>existing tag</li></ul>');
+    await tagInput.evaluate((input, guard229) => {
+      input.onkeydown = event => {
+        if (event.key !== 'Enter' || event.isComposing || (guard229 && event.keyCode === 229)) return;
+        event.preventDefault();
+        const tag = document.createElement('li');
+        tag.textContent = input.value;
+        document.querySelector('ul').append(tag);
+        input.value = '';
+      };
+    }, check229);
+  }
+
+  await mountTagPicker(false);
+  await assert.rejects(assertIME(tagInput, 'ja-webkit', readTags),
+    /Message history changed before deliberate Enter/);
+  assert.deepEqual(await readTags(), ['existing tag', '日本']);
+
+  await mountTagPicker(true);
+  await assertIME(tagInput, 'ja-webkit', readTags);
+  assert.deepEqual(await readTags(), ['existing tag', '日本']);
+  assert.equal(await tagInput.inputValue(), '');
 
   // React is a test-only dependency. Pinning 18.3.1 keeps this controlled-field
   // regression reproducible without adding React to the published runtime.
