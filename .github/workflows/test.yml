@@ -21,4 +21,50 @@ jobs:
       - run: npm run test:browser
         env:
           ENGINE: ${{ matrix.engine }}
+      - name: Check the published pages match the tested build
+        run: |
+          cmp dist/index.html docs/index.html
+          cmp dist/builder/index.html docs/builder/index.html
       - run: npm pack --dry-run
+
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'zorroson2110/typeworld-ime' && startsWith(github.event.head_commit.message, 'Release v0.2.0 ')
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Package the tested source
+        run: |
+          test "$(node -p 'require("./package.json").version')" = 0.2.0
+          npm pack --ignore-scripts
+          cp docs/index.html typeworld-lab.html
+          cp docs/builder/index.html typeworld-builder.html
+          sha256sum typeworld-ime-0.2.0.tgz typeworld-lab.html typeworld-builder.html > SHA256SUMS
+      - name: Publish and verify downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          [Build a Playwright test](https://zorroson2110.github.io/typeworld-ime/builder/) for the moment Enter confirms a word. Compare four handlers, save a short example as JSON, or download a test for a local chat page. The two HTML downloads also work offline.
+
+          This release adds a way to simulate a composing Enter with key code 13. Pair it with the Japanese example to catch handlers that rely on only one signal. Thanks to RafalW3bCraft for the controlled React textarea tests in [#4](https://github.com/zorroson2110/typeworld-ime/pull/4).
+
+          ```sh
+          npm install --save-dev https://github.com/zorroson2110/typeworld-ime/releases/download/v0.2.0/typeworld-ime-0.2.0.tgz
+          ```
+
+          [Share a keyboard case](https://github.com/zorroson2110/typeworld-ime/blob/main/CONTRIBUTING.md) using invented examples.
+          NOTES
+          gh release create v0.2.0 --target "$GITHUB_SHA" --title 'TypeWorld IME v0.2.0' --notes-file "$RUNNER_TEMP/notes.md" typeworld-ime-0.2.0.tgz typeworld-lab.html typeworld-builder.html SHA256SUMS
+          gh release view v0.2.0 --json url,isDraft,assets --jq '{url,isDraft,assets:[.assets[].name]}'
+          gh release download v0.2.0 --dir "$RUNNER_TEMP/check"
+          cd "$RUNNER_TEMP/check"
+          sha256sum -c "$GITHUB_WORKSPACE/SHA256SUMS"

@@ -1,0 +1,68 @@
+:root{--paper:#f6f7f1;--ink:#172e29;--muted:#536861;--green:#126243;--line:#d6dfd4;--lime:#c4fc91;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.wrap{width:min(1060px,92%);margin:auto}
+.flex,.brand,.tabs,.filebar,.actions>div{display:flex;align-items:center;gap:14px}
+.flex{justify-content:space-between}
+header{background:#fff;border-bottom:1px solid var(--line)}
+header .wrap{min-height:68px}
+.brand{color:var(--ink);font-size:21px;font-weight:740;letter-spacing:-.7px;gap:9px}
+.brand span,.eyebrow,#counter{font:650 12px/1.4 var(--mono);letter-spacing:1.3px}
+.brand span{border:1px solid #9daf9f;border-radius:5px;padding:2px 4px}
+.eyebrow,button,a{color:var(--green)}
+a,button{font-size:14px;font-weight:640;text-decoration:none}
+a:hover,button:hover{text-decoration:underline;text-underline-offset:4px}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible,pre:focus-visible{outline:3px solid #38a575;outline-offset:3px}
+h1,h2,h3,p{margin:0}
+.intro{margin:40px 0 29px}
+h1{font-size:clamp(39px,5.2vw,64px);letter-spacing:-.065em;line-height:1.07;margin:12px 0}
+h1 span{color:#439760}
+h2{font-size:24px;letter-spacing:-.9px;line-height:1.25}
+h3{font-size:17px;margin:24px 0 5px}
+p,footer{color:var(--muted)}
+.intro p{font-size:18px;max-width:685px}
+.panels,.targets{display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr)}
+section{padding:30px 32px;background:white}
+.panels,.export{border-radius:18px;border:1px solid var(--line);overflow:hidden}
+label{display:block;font-size:14px;font-weight:640;margin:16px 0 6px}
+small{margin-left:.4em;color:var(--muted);font-weight:400;font-size:13px}
+select,textarea,input{font:inherit;width:100%;display:block;padding:10px 12px;border-radius:8px;color:inherit;background:white;border:1px solid #becdc0}
+textarea,input{font:15px/1.6 var(--mono)}
+textarea{resize:vertical;min-height:92px}
+button,summary,select{cursor:pointer}
+button{font-family:inherit;border:none;padding:0;background:none}
+.hint,.warning,#error,#targetError,#notice{font-size:14px;margin-top:12px}
+#notice:empty{display:none}
+.filebar{gap:24px;margin-top:15px}
+#error,#targetError{color:#a43613}
+.compare{background:var(--ink);color:white}
+#counter,.pass b{color:var(--lime)}
+#counter{letter-spacing:0;white-space:nowrap}
+#trail{display:flex;flex-wrap:wrap;align-items:center;gap:7px;color:#83b89f;max-height:148px;overflow:auto;margin:22px 0}
+bdi,.resultbox{border:1px solid #47635c;border-radius:9px;color:white;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
+bdi{padding:6px 10px}
+.resultbox{background:#243e36;padding:15px 17px;margin-bottom:22px}
+.resultbox .eyebrow{color:#aac6b6;font-size:11px}
+#expected{color:var(--lime);font-size:30px;line-height:1.2;margin-top:7px}
+#results>div{padding:10px 0;border-top:1px solid #39574c;font-size:15px}
+#results b{font-size:14px;white-space:nowrap}
+.fail b{color:#ffbc93}
+#advice{color:#c4d7cf;font-size:15px;margin:15px 0}
+summary{font-size:14px;font-weight:600}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef3ea;font:13px/1.68 var(--mono);padding:16px;border-radius:8px;max-height:360px;overflow:auto}
+#log{background:#10241f;color:#d7e8df}
+.export{margin-top:20px}
+.export>p{margin-top:8px;max-width:730px}
+.tabs{margin:20px 0;gap:6px;background:#eef3ea;border-radius:10px;width:max-content;max-width:100%;padding:4px}
+.tabs button,#save{padding:11px 16px;border-radius:7px}
+.tabs [aria-pressed=true],#save{background:var(--ink);color:white}
+#save{color:var(--lime)}
+#save:hover{background:#245440}
+.targets{grid-template-columns:1.2fr .8fr 1fr;gap:14px}
+.warning{color:#854321}
+.actions{border-top:1px solid var(--line);margin:20px 0 12px;padding-top:18px;flex-wrap:wrap}
+#filename{font:600 14px var(--mono);overflow-wrap:anywhere}
+button:disabled{opacity:.45;cursor:default;text-decoration:none}
+footer{font-size:14px;padding:24px 0 32px;flex-wrap:wrap}
+[hidden]{display:none!important}
+@media(max-width:760px){.panels,.targets{grid-template-columns:minmax(0,1fr)}.targets{gap:0}section{padding:23px 19px}.intro{margin:28px 0 20px}.intro p{font-size:16px}.brand{font-size:18px}h2{font-size:21px}.tabs button,#save{padding:10px}.compare .flex{gap:7px}#results>div{font-size:14px}.actions>div{flex-wrap:wrap}#counter{font-size:11px}}

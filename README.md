@@ -4,7 +4,7 @@ You type `にほん`, choose `日本`, and press Enter to confirm the word. Your
 
 TypeWorld IME helps you catch that bug in a Playwright test. It replays the steps your app sees while someone is composing text, then checks that a second Enter sends the finished message exactly once.
 
-[Try the keyboard lab](https://zorroson2110.github.io/typeworld-ime/) · [Add a scenario](CONTRIBUTING.md) · [Read the tests](test/browser.js) · [Download v0.1.0](https://github.com/zorroson2110/typeworld-ime/releases/tag/v0.1.0)
+[Build a Playwright test](https://zorroson2110.github.io/typeworld-ime/builder/) · [Try the keyboard lab](https://zorroson2110.github.io/typeworld-ime/) · [Add a scenario](CONTRIBUTING.md) · [Read the tests](test/browser.js) · [Download v0.2.0](https://github.com/zorroson2110/typeworld-ime/releases/tag/v0.2.0)
 
 ## See it happen
 
@@ -12,12 +12,22 @@ Open the [lab](https://zorroson2110.github.io/typeworld-ime/) and leave the Japa
 
 Now choose **Guard composition and key 229**. The draft stays in the box until the next Enter.
 
-You can also [download the lab](https://github.com/zorroson2110/typeworld-ime/releases/download/v0.1.0/typeworld-lab.html) and open it offline. **Try my keyboard** lets you see the events your own browser produces. Everything stays on your device.
+You can also [download the lab](https://github.com/zorroson2110/typeworld-ime/releases/download/v0.2.0/typeworld-lab.html) and open it offline. **Try my keyboard** lets you see the events your own browser produces. Everything stays on your device.
+
+## Take a failing case into your app
+
+Open the [test builder](https://zorroson2110.github.io/typeworld-ime/builder/) or [save it for offline use](https://github.com/zorroson2110/typeworld-ime/releases/download/v0.2.0/typeworld-builder.html). Try **Vietnamese · Enter with code 13**. The handler that checks only for 229 sends `họp` early. The Japanese example catches the opposite mistake.
+
+1. Pick a sample or enter the entire draft at each step, one line at a time. Use invented text. Both exported files contain the words you enter.
+2. Select **Built-in example** and download the test. Follow the commands under the preview to run it against a small working chat form.
+3. Select **My local app** and point it at a disposable test page on localhost with real sends disabled. Give it a selector for the empty field and another for each outgoing message body. Download and run the new test to check your app.
+
+The four comparisons always use the built-in handlers. Your app is only opened when you run the downloaded test. Use **Save JSON** to share a small example someone else can load in the builder.
 
 ## Install from GitHub
 
 ```sh
-npm install --save-dev https://github.com/zorroson2110/typeworld-ime/releases/download/v0.1.0/typeworld-ime-0.1.0.tgz
+npm install --save-dev https://github.com/zorroson2110/typeworld-ime/releases/download/v0.2.0/typeworld-ime-0.2.0.tgz
 ```
 
 If you already use Playwright, point this test at your chat page and change the selectors to match your app. For a working example with a tiny chat form, see [the browser tests](test/browser.js).
@@ -59,11 +69,7 @@ You can test a `<textarea>` or an `<input>` of type `text`, `search`, `tel`, or 
 
 ## Does your handler check both signals?
 
-A handler that checks only `keyCode === 229` can pass a test where every confirming Enter uses 229. Pair the built-in `ja-webkit` case with this synthetic event to test `isComposing` on its own. The `confirmKeyCode` option was added after v0.1.0. Install the current source to try it.
-
-```sh
-npm install --save-dev github:zorroson2110/typeworld-ime
-```
+A handler that checks only `keyCode === 229` can pass a test where every confirming Enter uses 229. Pair the built-in `ja-webkit` case with this synthetic event to test `isComposing` on its own.
 
 ```js
 const composingEnter = {
@@ -100,13 +106,12 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-Open `dist/index.html` after building. To test another engine, install it and set `ENGINE=webkit` or `ENGINE=firefox`. The test workflow runs all three engines.
+Open `dist/index.html` or `dist/builder/index.html` after building. The browser tests include a controlled React textarea and run the downloaded tests against working and broken forms. To test another engine, install it and set `ENGINE=webkit` or `ENGINE=firefox`. The test workflow runs all three engines.
 
 ## Help wanted
 
 - [Test Vietnamese word boundaries with Telex](https://github.com/zorroson2110/typeworld-ime/issues/1)
 - [Distinguish canceling conversion from closing a dialog](https://github.com/zorroson2110/typeworld-ime/issues/2)
-- [Try a controlled React textarea](https://github.com/zorroson2110/typeworld-ime/issues/3)
 
 Read the [contribution guide](CONTRIBUTING.md) before sharing keyboard reports. Use only public sample text.
 

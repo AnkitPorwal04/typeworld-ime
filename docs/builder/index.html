@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Build a Playwright regression test for your keyboard sequence. Compare Enter handlers, export a sample, and test an isolated chat form.">
+<title>TypeWorld · IME test builder</title>
+<style>:root{--paper:#f6f7f1;--ink:#172e29;--muted:#536861;--green:#126243;--line:#d6dfd4;--lime:#c4fc91;--mono:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.wrap{width:min(1060px,92%);margin:auto}
+.flex,.brand,.tabs,.filebar,.actions>div{display:flex;align-items:center;gap:14px}
+.flex{justify-content:space-between}
+header{background:#fff;border-bottom:1px solid var(--line)}
+header .wrap{min-height:68px}
+.brand{color:var(--ink);font-size:21px;font-weight:740;letter-spacing:-.7px;gap:9px}
+.brand span,.eyebrow,#counter{font:650 12px/1.4 var(--mono);letter-spacing:1.3px}
+.brand span{border:1px solid #9daf9f;border-radius:5px;padding:2px 4px}
+.eyebrow,button,a{color:var(--green)}
+a,button{font-size:14px;font-weight:640;text-decoration:none}
+a:hover,button:hover{text-decoration:underline;text-underline-offset:4px}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible,pre:focus-visible{outline:3px solid #38a575;outline-offset:3px}
+h1,h2,h3,p{margin:0}
+.intro{margin:40px 0 29px}
+h1{font-size:clamp(39px,5.2vw,64px);letter-spacing:-.065em;line-height:1.07;margin:12px 0}
+h1 span{color:#439760}
+h2{font-size:24px;letter-spacing:-.9px;line-height:1.25}
+h3{font-size:17px;margin:24px 0 5px}
+p,footer{color:var(--muted)}
+.intro p{font-size:18px;max-width:685px}
+.panels,.targets{display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr)}
+section{padding:30px 32px;background:white}
+.panels,.export{border-radius:18px;border:1px solid var(--line);overflow:hidden}
+label{display:block;font-size:14px;font-weight:640;margin:16px 0 6px}
+small{margin-left:.4em;color:var(--muted);font-weight:400;font-size:13px}
+select,textarea,input{font:inherit;width:100%;display:block;padding:10px 12px;border-radius:8px;color:inherit;background:white;border:1px solid #becdc0}
+textarea,input{font:15px/1.6 var(--mono)}
+textarea{resize:vertical;min-height:92px}
+button,summary,select{cursor:pointer}
+button{font-family:inherit;border:none;padding:0;background:none}
+.hint,.warning,#error,#targetError,#notice{font-size:14px;margin-top:12px}
+#notice:empty{display:none}
+.filebar{gap:24px;margin-top:15px}
+#error,#targetError{color:#a43613}
+.compare{background:var(--ink);color:white}
+#counter,.pass b{color:var(--lime)}
+#counter{letter-spacing:0;white-space:nowrap}
+#trail{display:flex;flex-wrap:wrap;align-items:center;gap:7px;color:#83b89f;max-height:148px;overflow:auto;margin:22px 0}
+bdi,.resultbox{border:1px solid #47635c;border-radius:9px;color:white;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
+bdi{padding:6px 10px}
+.resultbox{background:#243e36;padding:15px 17px;margin-bottom:22px}
+.resultbox .eyebrow{color:#aac6b6;font-size:11px}
+#expected{color:var(--lime);font-size:30px;line-height:1.2;margin-top:7px}
+#results>div{padding:10px 0;border-top:1px solid #39574c;font-size:15px}
+#results b{font-size:14px;white-space:nowrap}
+.fail b{color:#ffbc93}
+#advice{color:#c4d7cf;font-size:15px;margin:15px 0}
+summary{font-size:14px;font-weight:600}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef3ea;font:13px/1.68 var(--mono);padding:16px;border-radius:8px;max-height:360px;overflow:auto}
+#log{background:#10241f;color:#d7e8df}
+.export{margin-top:20px}
+.export>p{margin-top:8px;max-width:730px}
+.tabs{margin:20px 0;gap:6px;background:#eef3ea;border-radius:10px;width:max-content;max-width:100%;padding:4px}
+.tabs button,#save{padding:11px 16px;border-radius:7px}
+.tabs [aria-pressed=true],#save{background:var(--ink);color:white}
+#save{color:var(--lime)}
+#save:hover{background:#245440}
+.targets{grid-template-columns:1.2fr .8fr 1fr;gap:14px}
+.warning{color:#854321}
+.actions{border-top:1px solid var(--line);margin:20px 0 12px;padding-top:18px;flex-wrap:wrap}
+#filename{font:600 14px var(--mono);overflow-wrap:anywhere}
+button:disabled{opacity:.45;cursor:default;text-decoration:none}
+footer{font-size:14px;padding:24px 0 32px;flex-wrap:wrap}
+[hidden]{display:none!important}
+@media(max-width:760px){.panels,.targets{grid-template-columns:minmax(0,1fr)}.targets{gap:0}section{padding:23px 19px}.intro{margin:28px 0 20px}.intro p{font-size:16px}.brand{font-size:18px}h2{font-size:21px}.tabs button,#save{padding:10px}.compare .flex{gap:7px}#results>div{font-size:14px}.actions>div{flex-wrap:wrap}#counter{font-size:11px}}
+</style>
+</head>
+<body>
+<header><div class="wrap flex">
+<a class="brand" href="https://zorroson2110.github.io/typeworld-ime/"><svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" fill="#192c29"/><path d="M9 12h18M18 12v13M10 21v4h4M26 21v4h-4" fill="none" stroke="#c4ff8b" stroke-width="3" stroke-linejoin="round"/></svg> TypeWorld <span>IME</span></a>
+<a href="https://github.com/zorroson2110/typeworld-ime">View source ↗</a></div></header>
+<main class="wrap">
+<div class="intro"><div class="eyebrow">PLAYWRIGHT &nbsp; / &nbsp; TEST BUILDER</div>
+<h1>Catch an early Enter<span>.</span></h1>
+<p>Choose a word or build your own sequence. See which handlers send too soon, then take the test into your app.</p></div>
+<div class="panels">
+<section class="edit">
+<div class="flex"><h2>Draft sequence</h2><button id="reset">Reset</button></div>
+<label for="preset">Start with a sample</label>
+<select id="preset"></select>
+<label for="drafts">Drafts <small>One full value per line</small></label>
+<textarea rows="4" id="drafts" dir="auto" spellcheck="false" autocomplete="off" aria-describedby="privacy"></textarea>
+<label for="timing">When does the user confirm?</label>
+<select id="timing">
+<option value="after">After composition ends · 229</option>
+<option value="during">During composition · 229</option>
+<option value="flag">During composition · 13</option>
+<option value="none">No confirming Enter</option>
+</select>
+<label for="sampleId">Case ID</label>
+<input id="sampleId" spellcheck="false" maxlength="48" autocomplete="off">
+<p class="hint" id="privacy">Use invented text. Downloads include your drafts. The builder processes them locally.</p>
+<div class="filebar"><button id="saveCase">Save JSON ↓</button><button id="loadCase">Load JSON ↑</button>
+<input type="file" id="upload" accept=".json,application/json" hidden></div>
+<p role="alert" id="error" hidden></p>
+</section>
+<section class="compare" aria-labelledby="compareTitle">
+<div class="flex"><h2 id="compareTitle">Live comparison</h2><div id="counter" aria-live="polite"></div></div>
+<div id="trail" aria-label="Simulated input"></div>
+<div class="resultbox"><span class="eyebrow">EXPECTED MESSAGE</span><div id="expected" dir="auto"></div></div>
+<div id="results"></div>
+<p id="advice"></p>
+<details id="trace"><summary>Inspect event order</summary><pre id="log"></pre></details>
+</section>
+</div>
+<section class="export">
+<h2>Get your Playwright test</h2>
+<p>The example runs in a blank browser tab. It presses Enter and checks that the final text arrives exactly once.</p>
+<div class="tabs" role="group" aria-label="Test target"><button id="demo" aria-pressed="true">Built-in example</button><button id="own" aria-pressed="false">My local app</button></div>
+<div id="target" hidden>
+<p class="warning">This test presses Enter. Use a local test page that cannot send real messages. Start with an empty, editable field.</p>
+<div class="targets">
+<div><label for="url">Local test page</label><input id="url" type="url" value="http://localhost:3000/test-chat" autocomplete="off"></div>
+<div><label for="field">Input selector</label><input id="field" value="textarea" spellcheck="false"></div>
+<div><label for="messages">Sent message selector</label><input id="messages" value="[data-outgoing-body]" spellcheck="false"></div>
+</div>
+<p class="hint">Match each sent message body in order. Exclude timestamps and usernames. The comparison above always runs on the built-in handlers.</p>
+</div>
+<p role="alert" id="targetError" hidden></p>
+<div class="flex actions"><b id="filename"></b><div><button id="copy">Copy code</button><button id="save">Download test ↓</button></div></div>
+<div role="status" id="notice"></div>
+<details id="preview"><summary>Preview the test</summary><pre id="code" tabindex="0"></pre></details>
+<h3>Run it in a Node project</h3>
+<p>Save the test in the project root. Run these commands there with Node 22 or newer.</p><pre id="commands" tabindex="0"></pre>
+</section>
+<footer class="flex"><span>These tests simulate input. Verify device-specific bugs with a real keyboard.</span>
+<a href="https://github.com/zorroson2110/typeworld-ime/blob/main/CONTRIBUTING.md">Contribute a case ↗</a></footer>
+</main>
+<script type="module">// Each update replaces the current composition. These are simplified models.
+const scenarios = Object.freeze([
+  { id: 'ja-webkit', label: 'Japanese · WebKit order', lang: 'ja',
+    updates: ['に', 'にほ', 'にほん', '日本'], confirm: 'after', expected: '日本' },
+  { id: 'zh-pinyin', label: 'Chinese · Pinyin', lang: 'zh-Hans',
+    updates: ['n', 'ni', 'nihao', '你好'], confirm: 'during', expected: '你好' },
+  { id: 'ko-hangul', label: 'Korean · Hangul', lang: 'ko',
+    updates: ['ㅎ', '하', '한'], confirm: 'during', expected: '한' },
+  { id: 'vi-telex', label: 'Vietnamese · Telex', lang: 'vi',
+    updates: ['t', 'th', 'thi', 'thí'], confirm: 'none', expected: 'thí' },
+  { id: 'vi-vni', label: 'Vietnamese · VNI', lang: 'vi',
+    updates: ['h', 'hu', 'hủ'], confirm: 'none', expected: 'hủ' },
+  { id: 'fr-accent', label: 'French · Combining accent', lang: 'fr',
+    updates: ['e', 'e\u0301'], confirm: 'none', expected: 'é' }
+].map(item => Object.freeze({ ...item, updates: Object.freeze(item.updates) })));
+
+function getScenario(input) {
+  if (typeof input === 'string') {
+    const item = scenarios.find(s => s.id === input);
+    if (!item) throw new RangeError('Unknown scenario: ' + input);
+    return item;
+  }
+  if (!input || !/^[a-z][a-z0-9-]{1,47}$/.test(input.id ?? '') ||
+      !Array.isArray(input.updates) || !input.updates.length || input.updates.length > 100 ||
+      !input.updates.every(s => typeof s === 'string' && s.length <= 256 && !/[\r\n]/.test(s)) ||
+      !['during', 'after', 'none'].includes(input.confirm) ||
+      (input.confirmKeyCode !== undefined && (input.confirm !== 'during' ||
+        ![13, 229].includes(input.confirmKeyCode))) ||
+      typeof input.expected !== 'string' || !input.expected ||
+      input.updates.at(-1).normalize() !== input.expected.normalize()) {
+    throw new TypeError('Invalid IME scenario. Check id, updates, confirm and expected text.');
+  }
+  const item = { id: input.id, updates: [...input.updates], expected: input.expected, confirm: input.confirm };
+  if (input.confirmKeyCode !== undefined) item.confirmKeyCode = input.confirmKeyCode;
+  return item;
+}
+
+
+
+
+function shouldSubmit(event) {
+  return event.key === 'Enter' && !event.isComposing && event.keyCode !== 229 &&
+    !event.shiftKey && !event.altKey && !event.ctrlKey && !event.metaKey &&
+    !event.repeat && !event.defaultPrevented;
+}
+
+// This function crosses Playwright's serialization boundary. Keep it self-contained.
+function dispatchSequence(field, scenario) {
+  const win = field.ownerDocument.defaultView;
+  const isArea = field instanceof win.HTMLTextAreaElement;
+  if (!(isArea || (field instanceof win.HTMLInputElement &&
+      ['text', 'search', 'url', 'tel'].includes(field.type))) ||
+      field.readOnly || field.disabled || !field.isConnected) {
+    throw new Error('Use a connected, editable text field or textarea in a test page.');
+  }
+  if (field.value !== '') throw new Error('Start with an empty field. Existing text was left untouched.');
+  const prototype = isArea ? win.HTMLTextAreaElement.prototype : win.HTMLInputElement.prototype;
+  const set = Object.getOwnPropertyDescriptor(prototype, 'value').set;
+  const events = [];
+  function emit(event) {
+    const accepted = field.dispatchEvent(event);
+    events.push({ type: event.type, composing: event.isComposing ?? null,
+      code: event.keyCode ?? null, prevented: !accepted, value: field.value });
+    if (!field.isConnected) throw new Error('The field was removed during ' + event.type);
+    return accepted;
+  }
+  function enter(composing) {
+    const keyCode = composing ? (scenario.confirmKeyCode ?? 229) : 229;
+    const init = { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true,
+      composed: true, isComposing: composing, keyCode, which: keyCode };
+    const down = new win.KeyboardEvent('keydown', init);
+    if (down.keyCode !== keyCode || down.isComposing !== composing) {
+      throw new Error('This environment cannot synthesize the requested IME keydown.');
+    }
+    emit(down);
+    emit(new win.KeyboardEvent('keyup', { ...init, keyCode: 13, which: 13, isComposing: false }));
+  }
+  const composition = (type, data) => emit(new win.CompositionEvent(type,
+    { bubbles: true, composed: true, data }));
+  field.focus();
+  composition('compositionstart', '');
+  let previous = '';
+  let changedAt = null;
+  for (const data of scenario.updates) {
+    composition('compositionupdate', data);
+    const init = { data, inputType: 'insertCompositionText', isComposing: true,
+      bubbles: true, composed: true, cancelable: false };
+    emit(new win.InputEvent('beforeinput', init));
+    if (field.value.normalize() !== previous.normalize()) {
+      changedAt = 'beforeinput';
+      break;
+    }
+    set.call(field, data);
+    emit(new win.InputEvent('input', init));
+    previous = data;
+    if (field.value.normalize() !== data.normalize()) {
+      changedAt = 'input';
+      break;
+    }
+  }
+  if (!changedAt && scenario.confirm === 'during') enter(true);
+  composition('compositionend', previous);
+  if (!changedAt && scenario.confirm === 'after') enter(false);
+  return { id: scenario.id, expected: scenario.expected, actual: field.value, changedAt, events };
+}
+
+function replayInField(field, scenario) {
+  return dispatchSequence(field, getScenario(scenario));
+}
+
+async function replayIME(locator, scenario) {
+  return locator.evaluate(dispatchSequence, getScenario(scenario));
+}
+
+function checkResult(trace, actual = trace.actual) {
+  const errors = [];
+  if (trace.changedAt) errors.push('Text changed unexpectedly during ' + trace.changedAt);
+  if (actual.normalize() !== trace.expected.normalize()) {
+    errors.push('Expected ' + JSON.stringify(trace.expected) + ', received ' + JSON.stringify(actual));
+  }
+  return errors;
+}
+
+// Observe the application's send ledger, including the content of the sent message.
+async function assertIME(locator, scenario, readMessages, options = {}) {
+  const item = getScenario(scenario);
+  const settle = options.settle ?? (() => new Promise(resolve => setTimeout(resolve, 30)));
+  if (typeof readMessages !== 'function') throw new TypeError('Supply a message reader.');
+  async function read() {
+    const messages = await readMessages();
+    if (!Array.isArray(messages) || !messages.every(s => typeof s === 'string')) {
+      throw new TypeError('readMessages must return a string array.');
+    }
+    return [...messages];
+  }
+  const before = await read();
+  const trace = await replayIME(locator, item);
+  await settle();
+  const current = await read();
+  const errors = checkResult(trace, await locator.inputValue());
+  if (JSON.stringify(current) !== JSON.stringify(before)) {
+    errors.push('Message history changed before deliberate Enter');
+  }
+  const fail = message => {
+    const error = new Error('[' + item.id + '] ' + message);
+    error.trace = trace;
+    throw error;
+  };
+  if (errors.length) fail(errors.join('. '));
+  await locator.press('Enter');
+  await settle();
+  const after = await read();
+  if (after.length !== before.length + 1 || before.some((s, i) => after[i] !== s) ||
+      after.at(-1).normalize() !== item.expected.normalize()) {
+    fail('Plain Enter must send the expected text exactly once');
+  }
+  return trace;
+}
+
+
+
+// Keep the interchange format small. Only export fields used by TypeWorld.
+function readCase(input) {
+  if (!input || typeof input !== 'object' || typeof input.id !== 'string' ||
+      !/^[a-z][a-z0-9-]{1,47}$/.test(input.id)) {
+    throw new Error('Use 2–48 lowercase letters, numbers or hyphens. Start with a letter.');
+  }
+  if (!Array.isArray(input.updates) || !input.updates.length || input.updates.length > 100 ||
+      !Array.from(input.updates).every(s => typeof s === 'string' && s.length && s.length <= 256 &&
+        s.isWellFormed() && !/[\r\n\u0000]/u.test(s))) {
+    throw new Error('Enter 1–100 nonempty drafts, one per line. Each can use up to 256 UTF-16 units.');
+  }
+  if (typeof input.expected !== 'string' || input.expected.normalize() !== input.updates.at(-1).normalize()) {
+    throw new Error('The last draft should match the expected text.');
+  }
+  return getScenario(input);
+}
+
+// User strings are emitted only as quoted data, never as code or comments.
+function literal(value) {
+  return JSON.stringify(value, null, 2).replace(/[<>&\u2028\u2029\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu,
+    ch => '\\u' + ch.charCodeAt(0).toString(16).padStart(4, '0'));
+}
+
+function localTarget({ url, field, messages }) {
+  let page;
+  try { page = new URL(url); } catch { throw new Error('Enter a local URL such as http://localhost:3000/test-chat.'); }
+  if (!['http:', 'https:'].includes(page.protocol) ||
+      !['localhost', '127.0.0.1', '[::1]'].includes(page.hostname) ||
+      page.username || page.password || page.search || page.hash) {
+    throw new Error('Use a local test page without credentials, query parameters or fragments.');
+  }
+  if (![field, messages].every(s => typeof s === 'string' && s.trim() && s.length <= 240 &&
+      !/[\r\n\u0000]/.test(s) && !s.includes('>>'))) {
+    throw new Error('Enter a single CSS selector in each field, up to 240 characters.');
+  }
+  if (field.trim() === messages.trim()) throw new Error('Use different selectors for the draft and sent messages.');
+  return { url: page.href, field: field.trim(), messages: messages.trim() };
+}
+
+function makeSpec(input, target = null) {
+  const sample = readCase(input);
+  const local = target === null ? null : localTarget(target);
+  const setup = local ? [
+    '  // Use a disposable page with test data and sending disabled.',
+    '  await page.goto(' + literal(local.url) + ');',
+    '  const field = page.locator(' + literal('css=' + local.field) + ');',
+    '  const messages = page.locator(' + literal('css=' + local.messages) + ');'
+  ] : [
+    '  // A self-contained composer. No server or real messages.',
+    '  await page.setContent(\'<textarea></textarea><ol></ol>\');',
+    "  const field = page.locator('textarea');",
+    "  const messages = page.locator('li');",
+    '  await field.evaluate(box => {',
+    "    box.addEventListener('keydown', event => {",
+    "      if (event.key !== 'Enter' || event.shiftKey) return;",
+    '      if (event.isComposing || event.keyCode === 229) return;',
+    '      event.preventDefault();',
+    "      const item = document.createElement('li');",
+    '      item.textContent = box.value;',
+    "      document.querySelector('ol').append(item);",
+    "      box.value = '';",
+    '    });',
+    '  });'
+  ];
+  return [
+    "import { test } from '@playwright/test';",
+    "import { assertIME } from 'typeworld-ime';",
+    '',
+    'const sample = ' + literal(sample) + ';',
+    '',
+    "test('IME / ' + sample.id, async ({ page }) => {",
+    ...setup,
+    '  await field.waitFor();',
+    '  // For an async app, pass a settle callback that waits for your UI to be idle.',
+    '  await assertIME(field, sample, () => messages.allTextContents());',
+    '});',
+    ''
+  ].join('\n');
+}
+
+const $ = id => document.getElementById(id);
+const samples = [...scenarios, {
+  id: 'vi-enter', label: 'Vietnamese · Enter with code 13', confirm: 'during',
+  confirmKeyCode: 13, updates: ['ho', 'họ', 'họp'], expected: 'họp'
+}];
+const preset = $('preset');
+for (const s of samples) preset.add(new Option(s.label, s.id));
+preset.add(new Option('Custom sequence', 'custom'));
+let original = samples[0];
+let customTarget = false;
+let sample;
+let code;
+const handlers = [
+  ['Every Enter', () => true],
+  ['Check isComposing only', e => !e.isComposing],
+  ['Check key code 229 only', e => e.keyCode !== 229],
+  ['Check both signals', shouldSubmit]
+];
+function compare(item) {
+  const before = document.activeElement;
+  const rows = [];
+  let trace;
+  try {
+    for (const [label, accepts] of handlers) {
+      const field = document.createElement('textarea');
+      // The probe must be connected. Keep focus on the editor while typing.
+      field.hidden = true;
+      document.body.append(field);
+      try {
+        const sent = [];
+        field.addEventListener('keydown', e => {
+          if (e.key !== 'Enter' || !accepts(e)) return;
+          e.preventDefault();
+          sent.push(field.value);
+          field.value = '';
+        });
+        trace = replayInField(field, item);
+        const early = sent.length > 0;
+        const changed = checkResult(trace).length > 0;
+        field.dispatchEvent(new KeyboardEvent('keydown', {
+          key: 'Enter', code: 'Enter', keyCode: 13, cancelable: true
+        }));
+        const ok = !early && !changed && sent.length === 1 &&
+          sent[0].normalize() === item.expected.normalize();
+        rows.push({ label, ok, detail: early ? 'Sent early' : ok ? 'Sent once' : 'Check draft' });
+      } finally { field.remove(); }
+    }
+  } finally {
+    if (before && before !== document.body && before !== document.activeElement) {
+      before.focus({ preventScroll: true });
+    }
+  }
+  return { rows, trace };
+}
+function textNode(name, text) {
+  const el = document.createElement(name);
+  el.textContent = text;
+  return el;
+}
+function warn(id, message = '') {
+  $(id).hidden = !message;
+  $(id).textContent = message;
+}
+function showComparison() {
+  const { rows, trace } = compare(sample);
+  const passed = rows.filter(r => r.ok).length;
+  $('counter').textContent = passed + ' / 4 pass';
+  $('expected').textContent = sample.expected;
+  const trail = $('trail');
+  sample.updates.forEach((s,i) => {
+    if (i) trail.append(' → ');
+    trail.append(textNode('bdi', s));
+  });
+  for (const row of rows) {
+    const el = document.createElement('div');
+    el.className = row.ok ? 'flex pass' : 'flex fail';
+    el.append(textNode('span', row.label), textNode('b', row.detail));
+    $('results').append(el);
+  }
+  $('advice').textContent = {
+    after: 'The confirming Enter arrives after composition ends. Only the 229 signal is still present.',
+    during: 'Both signals are present. Change the timing to isolate a missing check.',
+    flag: 'Only isComposing identifies this Enter. A key code check alone misses it.',
+    none: 'This case tests text replacement. There is no confirming Enter to send early.'
+  }[$('timing').value];
+  $('log').textContent = trace.events.map(e => [e.type, e.composing ? 'composing' : '',
+    e.code ? 'code ' + e.code : '', JSON.stringify(e.value)].filter(Boolean).join('  ')).join('\n');
+}
+function exportTest() {
+  code = '';
+  $('notice').textContent = '';
+  warn('targetError');
+  if (sample) {
+    try {
+      const target = customTarget ? {
+        url: $('url').value.trim(), field: $('field').value, messages: $('messages').value
+      } : null;
+      if (target) for (const selector of [target.field, target.messages]) {
+        try { document.createDocumentFragment().querySelector(selector); }
+        catch { throw new Error('Check the syntax of both CSS selectors.'); }
+      }
+      code = makeSpec(sample, target);
+    } catch (error) { warn('targetError', error.message); }
+  }
+  const name = code ? sample.id + '.spec.mjs' : '';
+  $('filename').textContent = name || 'Resolve the highlighted fields to export.';
+  $('code').textContent = code;
+  $('save').disabled = $('copy').disabled = !code;
+  $('commands').textContent = code ? [
+    'npm install -D @playwright/test https://github.com/zorroson2110/typeworld-ime/releases/download/v0.2.0/typeworld-ime-0.2.0.tgz',
+    'npx playwright install chromium',
+    'npx playwright test ' + name + ' --browser=chromium'
+  ].join('\n') : 'Fix the test settings first.';
+}
+function refresh() {
+  sample = null;
+  warn('error');
+  for (const id of ['trail','results','expected','log','advice','counter']) $(id).replaceChildren();
+  try {
+    const updates = $('drafts').value.split('\n');
+    const timing = $('timing').value;
+    const expected = updates.at(-1) === original.updates.at(-1) ? original.expected : updates.at(-1);
+    sample = readCase({ id: $('sampleId').value, updates, expected,
+      confirm: timing === 'flag' ? 'during' : timing,
+      ...(timing === 'flag' ? { confirmKeyCode: 13 } :
+        timing === 'during' && original.confirmKeyCode === 229 ? { confirmKeyCode: 229 } : {}) });
+    showComparison();
+  } catch (error) {
+    sample = null;
+    warn('error', error.message);
+    $('advice').textContent = 'Check the draft sequence to run the comparison.';
+  }
+  $('saveCase').disabled = !sample;
+  exportTest();
+}
+function populate(item, named = false) {
+  original = item;
+  preset.value = named ? item.id : 'custom';
+  $('drafts').value = item.updates.join('\n');
+  $('sampleId').value = item.id;
+  $('timing').value = item.confirmKeyCode === 13 ? 'flag' : item.confirm;
+  refresh();
+}
+function targetMode(own) {
+  customTarget = own;
+  $('target').hidden = !own;
+  $('demo').setAttribute('aria-pressed', String(!own));
+  $('own').setAttribute('aria-pressed', String(own));
+  exportTest();
+}
+function download(name, text, type) {
+  const link = document.createElement('a');
+  link.download = name;
+  link.href = URL.createObjectURL(new Blob([text], { type }));
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+}
+preset.onchange = () => {
+  const item = samples.find(s => s.id === preset.value);
+  if (item) populate(item, true);
+  else populate({ id: 'my-case', updates: [''], expected: '', confirm: 'during' });
+};
+for (const id of ['sampleId','drafts','timing']) $(id).oninput = e => {
+  preset.value = 'custom';
+  if (!e.isComposing) refresh();
+};
+$('drafts').oncompositionend = $('sampleId').oncompositionend = refresh;
+for (const id of ['field','url','messages']) $(id).oninput = exportTest;
+$('reset').onclick = () => populate(samples[0], true);
+$('own').onclick = () => targetMode(true);
+$('demo').onclick = () => targetMode(false);
+$('saveCase').onclick = () => download(sample.id + '.json', JSON.stringify(sample, null, 2) + '\n', 'application/json');
+$('save').onclick = () => download(sample.id + '.spec.mjs', code, 'text/javascript');
+$('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(code);
+    $('notice').textContent = 'Copied the Playwright test.';
+  } catch {
+    $('preview').open = true;
+    $('notice').textContent = 'Select the code in the preview to copy it.';
+    $('code').focus();
+  }
+};
+$('loadCase').onclick = () => $('upload').click();
+$('upload').onchange = async () => {
+  const file = $('upload').files[0];
+  if (!file) return;
+  $('upload').value = '';
+  try {
+    if (file.size > 180000) throw new Error('Use a case file under 180 KB.');
+    const item = readCase(JSON.parse(await file.text()));
+    populate(item);
+  } catch (error) {
+    warn('error', 'Could not load the case. ' + (error instanceof SyntaxError ?
+      'Choose a valid JSON file.' : error.message) + ' Your current case is unchanged.');
+  }
+};
+populate(samples[0], true);
+</script>
+</body></html>

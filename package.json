@@ -1,6 +1,6 @@
 {
   "name": "typeworld-ime",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Regression tests for multilingual text fields. Catch early Enter submissions, dropped accents and duplicate text with Playwright or the DOM.",
   "type": "module",
   "license": "MIT",
@@ -14,8 +14,8 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "build": "node scripts/build.js",
-    "test:browser": "node scripts/build.js && node test/browser.js",
+    "test:browser": "node scripts/build.js && node test/browser.js && node test/builder-browser.js",
     "prepublishOnly": "npm test && npm run test:browser"
   },
-  "devDependencies": { "playwright": "1.62.1", "react": "18.3.1", "react-dom": "18.3.1" }
+  "devDependencies": { "@playwright/test": "1.62.1", "playwright": "1.62.1", "react": "18.3.1", "react-dom": "18.3.1" }
 }

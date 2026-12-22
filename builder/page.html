@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Build a Playwright regression test for your keyboard sequence. Compare Enter handlers, export a sample, and test an isolated chat form.">
+<title>TypeWorld · IME test builder</title>
+<style>/* theme */</style>
+</head>
+<body>
+<header><div class="wrap flex">
+<a class="brand" href="https://zorroson2110.github.io/typeworld-ime/"><svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true"><rect x="1" y="1" width="34" height="34" rx="9" fill="#192c29"/><path d="M9 12h18M18 12v13M10 21v4h4M26 21v4h-4" fill="none" stroke="#c4ff8b" stroke-width="3" stroke-linejoin="round"/></svg> TypeWorld <span>IME</span></a>
+<a href="https://github.com/zorroson2110/typeworld-ime">View source ↗</a></div></header>
+<main class="wrap">
+<div class="intro"><div class="eyebrow">PLAYWRIGHT &nbsp; / &nbsp; TEST BUILDER</div>
+<h1>Catch an early Enter<span>.</span></h1>
+<p>Choose a word or build your own sequence. See which handlers send too soon, then take the test into your app.</p></div>
+<div class="panels">
+<section class="edit">
+<div class="flex"><h2>Draft sequence</h2><button id="reset">Reset</button></div>
+<label for="preset">Start with a sample</label>
+<select id="preset"></select>
+<label for="drafts">Drafts <small>One full value per line</small></label>
+<textarea rows="4" id="drafts" dir="auto" spellcheck="false" autocomplete="off" aria-describedby="privacy"></textarea>
+<label for="timing">When does the user confirm?</label>
+<select id="timing">
+<option value="after">After composition ends · 229</option>
+<option value="during">During composition · 229</option>
+<option value="flag">During composition · 13</option>
+<option value="none">No confirming Enter</option>
+</select>
+<label for="sampleId">Case ID</label>
+<input id="sampleId" spellcheck="false" maxlength="48" autocomplete="off">
+<p class="hint" id="privacy">Use invented text. Downloads include your drafts. The builder processes them locally.</p>
+<div class="filebar"><button id="saveCase">Save JSON ↓</button><button id="loadCase">Load JSON ↑</button>
+<input type="file" id="upload" accept=".json,application/json" hidden></div>
+<p role="alert" id="error" hidden></p>
+</section>
+<section class="compare" aria-labelledby="compareTitle">
+<div class="flex"><h2 id="compareTitle">Live comparison</h2><div id="counter" aria-live="polite"></div></div>
+<div id="trail" aria-label="Simulated input"></div>
+<div class="resultbox"><span class="eyebrow">EXPECTED MESSAGE</span><div id="expected" dir="auto"></div></div>
+<div id="results"></div>
+<p id="advice"></p>
+<details id="trace"><summary>Inspect event order</summary><pre id="log"></pre></details>
+</section>
+</div>
+<section class="export">
+<h2>Get your Playwright test</h2>
+<p>The example runs in a blank browser tab. It presses Enter and checks that the final text arrives exactly once.</p>
+<div class="tabs" role="group" aria-label="Test target"><button id="demo" aria-pressed="true">Built-in example</button><button id="own" aria-pressed="false">My local app</button></div>
+<div id="target" hidden>
+<p class="warning">This test presses Enter. Use a local test page that cannot send real messages. Start with an empty, editable field.</p>
+<div class="targets">
+<div><label for="url">Local test page</label><input id="url" type="url" value="http://localhost:3000/test-chat" autocomplete="off"></div>
+<div><label for="field">Input selector</label><input id="field" value="textarea" spellcheck="false"></div>
+<div><label for="messages">Sent message selector</label><input id="messages" value="[data-outgoing-body]" spellcheck="false"></div>
+</div>
+<p class="hint">Match each sent message body in order. Exclude timestamps and usernames. The comparison above always runs on the built-in handlers.</p>
+</div>
+<p role="alert" id="targetError" hidden></p>
+<div class="flex actions"><b id="filename"></b><div><button id="copy">Copy code</button><button id="save">Download test ↓</button></div></div>
+<div role="status" id="notice"></div>
+<details id="preview"><summary>Preview the test</summary><pre id="code" tabindex="0"></pre></details>
+<h3>Run it in a Node project</h3>
+<p>Save the test in the project root. Run these commands there with Node 22 or newer.</p><pre id="commands" tabindex="0"></pre>
+</section>
+<footer class="flex"><span>These tests simulate input. Verify device-specific bugs with a real keyboard.</span>
+<a href="https://github.com/zorroson2110/typeworld-ime/blob/main/CONTRIBUTING.md">Contribute a case ↗</a></footer>
+</main>
+<script type="module">/* demo */</script>
+</body></html>
