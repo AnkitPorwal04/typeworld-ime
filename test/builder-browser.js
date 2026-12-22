@@ -97,8 +97,9 @@ try {
 
   // Run the exported files unchanged, including their imports and selectors.
   const cli = join(dirname(require.resolve('playwright/package.json')), 'cli.js');
+  // Playwright skips ignored folders unless we explicitly set the test root.
   const run = pattern => promisify(execFile)(process.execPath, [
-    cli, 'test', pattern, '--browser=' + engine, '--workers=1', '--reporter=list'
+    cli, 'test', '--config=' + directory, pattern, '--browser=' + engine, '--workers=1', '--reporter=list'
   ], { timeout: 90000, env: { ...process.env, FORCE_COLOR: '0' } });
   const result = await run(directory);
   console.log(result.stdout);
