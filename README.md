@@ -69,6 +69,8 @@ Start with an empty text field. The last argument reads the outgoing messages in
 | vi-vni | hủ | Final vowel changes during composition |
 | fr-accent | é | Decomposed and precomposed text compare equally |
 
+The browser suite also includes a dialog example that distinguishes a composing Escape from a later plain Escape. The guarded handler keeps the field focused and the dialog open during composition cancellation; the broken control closes it too early. This is a synthetic keyboard-event test, not evidence of native IME behavior.
+
 The tests simulate browser events. For example, the Telex case changes `thi` to `thí` and checks what the app does with the new text. To check which keys produce that change on a particular device, try the actual keyboard.
 
 You can test a `<textarea>` or an `<input>` of type `text`, `search`, `tel`, or `url`. Rich text editors, native apps and terminals aren’t supported yet.

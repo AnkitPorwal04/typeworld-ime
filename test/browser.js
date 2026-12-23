@@ -74,6 +74,53 @@ try {
   assert.deepEqual(await readTags(), ['existing tag', '日本']);
   assert.equal(await tagInput.inputValue(), '');
 
+  // Escape can cancel an IME candidate without dismissing the whole dialog.
+  // The keyboard events here are synthetic; they do not drive a native IME.
+  const dialog = page.locator('dialog');
+  const dialogInput = page.getByLabel('Edit text');
+  async function mountDialog(guardComposition) {
+    await page.setContent(`
+      <dialog aria-label="Edit"><input aria-label="Edit text" value="日本"></dialog>
+    `);
+    await dialog.evaluate((element, guard) => {
+      element.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        if (guard && (event.isComposing || event.keyCode === 229)) return;
+        event.preventDefault();
+        element.close();
+      });
+      element.showModal();
+    }, guardComposition);
+    await dialogInput.focus();
+  }
+
+  async function cancelCandidate() {
+    await dialogInput.dispatchEvent('compositionstart', { data: '' });
+    await dialogInput.dispatchEvent('keydown', {
+      key: 'Escape', code: 'Escape', isComposing: true,
+      bubbles: true, cancelable: true
+    });
+    await dialogInput.dispatchEvent('compositionend', { data: '' });
+  }
+
+  await mountDialog(false);
+  await dialogInput.dispatchEvent('compositionstart', { data: '' });
+  await dialogInput.dispatchEvent('keydown', {
+    key: 'Escape', code: 'Escape', isComposing: true,
+    bubbles: true, cancelable: true
+  });
+  // Broken control: the composition-cancel key closes the dialog.
+  assert.equal(await dialog.isVisible(), false);
+
+  await mountDialog(true);
+  await cancelCandidate();
+  assert.equal(await dialog.isVisible(), true);
+  assert.equal(await dialogInput.inputValue(), '日本');
+  assert.equal(await dialogInput.evaluate(input => document.activeElement === input), true);
+  // A subsequent plain Escape still dismisses the modal.
+  await dialogInput.press('Escape');
+  assert.equal(await dialog.isVisible(), false);
+
   // React is a test-only dependency. Pinning 18.3.1 keeps this controlled-field
   // regression reproducible without adding React to the published runtime.
   async function mountReactField(guardComposition) {
